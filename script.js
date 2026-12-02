@@ -102,7 +102,9 @@ const observer = new IntersectionObserver(entries => {
   });
 }, { threshold: 0.2 });
 
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 cards.forEach(card => {
+  if (reduceMotion) return;
   card.style.opacity = 0;
   card.style.transform = "translateY(40px)";
   observer.observe(card);
@@ -161,6 +163,7 @@ cards.forEach(card => {
 //ABOUT LOGIC
 // Scroll reveal for About cards
 document.querySelectorAll("#about .card").forEach((el) => {
+  if (reduceMotion) return;
   el.style.opacity = 0;
   el.style.transform = "translateY(18px)";
 });
@@ -176,7 +179,7 @@ const aboutObs = new IntersectionObserver((entries) => {
   });
 }, { threshold: 0.2 });
 
-document.querySelectorAll("#about .card").forEach((el) => aboutObs.observe(el));
+if (!reduceMotion) document.querySelectorAll("#about .card").forEach((el) => aboutObs.observe(el));
 
 
 const walker = document.getElementById("walker");

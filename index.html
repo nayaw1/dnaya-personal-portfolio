@@ -245,6 +245,7 @@
     <section id="about">
       <div class="section-inner">
         <div class="section-title">
+          <p class="folio">02 / who i am</p>
           <h2>Who I Am</h2>
         </div>
 
@@ -378,80 +379,104 @@
     <section id="deployments">
       <div class="section-inner">
         <div class="section-title">
+          <p class="folio">03 / what i build</p>
           <h2>What I Build</h2>
         </div>
 
         <div class="projects-grid">
-          <div class="project-card">
-            <div class="project-header">
-              <h3>Interactive Portfolio</h3>
-              <span class="project-year">2026</span>
+          <article class="plate">
+            <!-- TODO: replace assets/placeholders/plate-placeholder.svg with a screenshot or sketch of this portfolio -->
+            <figure class="plate-figure">
+              <img src="/assets/placeholders/plate-placeholder.svg" alt="Placeholder for the Interactive Portfolio project" loading="lazy" data-placeholder="replace-me">
+              <figcaption>plate 01</figcaption>
+            </figure>
+            <div class="plate-text">
+              <div class="project-header">
+                <h3>Interactive Portfolio</h3>
+                <span class="project-year">2026</span>
+              </div>
+              <p class="project-desc">This site. Architected a custom interactive frontend with game-inspired interactions, 3D elements, animation, and a walking stick figure that follows your mouse.</p>
+              <div class="project-tech">
+                <span>JavaScript</span>
+                <span>Three.js</span>
+                <span>CSS</span>
+                <span>UI/UX</span>
+              </div>
+              <div class="project-links">
+                <a href="#" class="project-link">View</a>
+                <!-- <a href="#" class="project-link">Source Code</a> -->
+              </div>
             </div>
-            <p class="project-desc">This site. Architected a custom interactive frontend with game-inspired interactions, 3D elements, animation, and a walking stick figure that follows your mouse.</p>
-            <div class="project-tech">
-              <span>JavaScript</span>
-              <span>Three.js</span>
-              <span>CSS</span>
-              <span>UI/UX</span>
+          </article>
+          <article class="plate">
+            <figure class="plate-figure">
+              <img src="/assets/DnayaInPastel.png" alt="Self-portrait, half photograph and half stippled drawing" loading="lazy">
+              <figcaption>plate 02</figcaption>
+            </figure>
+            <div class="plate-text">
+              <div class="project-header">
+                <h3>Digital Illustration</h3>
+                <span class="project-year">2025</span>
+              </div>
+              <p class="project-desc">Converted pencil sketches into digital assets using Photoshop. Created a half-illustrated, half-photographic self-portrait blending pastel textures, custom brushes, and hand-drawn art into digital interfaces.</p>
+              <div class="project-tech">
+                <span>Adobe Photoshop</span>
+                <span>Mixed Media</span>
+              </div>
+              <div class="project-links">
+                <a href="https://dnayawilson23.myportfolio.com/" class="project-link">View</a>
+              </div>
             </div>
-            <div class="project-links">
-              <a href="#" class="project-link">View</a>
-              <!-- <a href="#" class="project-link">Source Code</a> -->
+          </article>
+          <article class="plate">
+            <!-- TODO: replace assets/placeholders/plate-placeholder.svg with a game screenshot (e.g. assets/plate-racing-game.png) -->
+            <figure class="plate-figure">
+              <img src="/assets/placeholders/plate-placeholder.svg" alt="Placeholder for the 3D Car Racing Game project" loading="lazy" data-placeholder="replace-me">
+              <figcaption>plate 03</figcaption>
+            </figure>
+            <div class="plate-text">
+              <div class="project-header">
+                <h3>3D Car Racing Game</h3>
+                <span class="project-year">2025</span>
+              </div>
+              <p class="project-desc">Browser-based racing game built with Three.js. Features realistic physics, dynamic camera angles, and mobile controls.</p>
+              <div class="project-tech">
+                <span>Three.js</span>
+                <span>WebGL</span>
+                <span>Game Physics</span>
+              </div>
+              <div class="project-links">
+                <a href="#" class="project-link" onclick="window.innerWidth <= 1200 ? document.getElementById('mobileGameToggle').click() : document.getElementById('gameToggle').click(); return false;">Play Game</a>
+                <!-- <a href="#" class="project-link">Source Code</a> -->
+              </div>
             </div>
-          </div>
-
-          <div class="project-card">
-            <div class="project-header">
-              <h3>Digital Illustration</h3>
-              <span class="project-year">2025</span>
+          </article>
+          <article class="plate">
+            <!-- TODO: replace assets/placeholders/plate-placeholder.svg with a calculator screenshot (e.g. assets/plate-cloud-calculator.png) -->
+            <figure class="plate-figure">
+              <img src="/assets/placeholders/plate-placeholder.svg" alt="Placeholder for the Cloud Calculator project" loading="lazy" data-placeholder="replace-me">
+              <figcaption>plate 04</figcaption>
+            </figure>
+            <div class="plate-text">
+              <div class="project-header">
+                <h3>Cloud Calculator</h3>
+                <span class="project-year">2020</span>
+              </div>
+              <p class="project-desc">Deployed a production application on a Google Cloud virtual machine, configured DNS records, exposed it via a custom subdomain, and maintained uptime across instance restarts.</p>
+              <div class="project-tech">
+                <span>Google Cloud</span>
+                <span>Linux</span>
+                <span>DNS</span>
+                <span>Ubuntu</span>
+              </div>
+              <div class="project-links">
+                <a href="http://calculator.dnayadnaya.com" class="project-link">View</a>
+                <!-- <a href="#" class="project-link">Source Code</a> -->
+              </div>
             </div>
-            <p class="project-desc">Converted pencil sketches into digital assets using Photoshop. Created a half-illustrated, half-photographic self-portrait blending pastel textures, custom brushes, and hand-drawn art into digital interfaces.</p>
-            <div class="project-tech">
-              <span>Adobe Photoshop</span>
-              <span>Mixed Media</span>
-            </div>
-            <div class="project-links">
-              <a href="https://dnayawilson23.myportfolio.com/" class="project-link">View</a>
-            </div>
-          </div>
-
-          <div class="project-card">
-            <div class="project-header">
-              <h3>3D Car Racing Game</h3>
-              <span class="project-year">2025</span>
-            </div>
-            <p class="project-desc">Browser-based racing game built with Three.js. Features realistic physics, dynamic camera angles, and mobile controls.</p>
-            <div class="project-tech">
-              <span>Three.js</span>
-              <span>WebGL</span>
-              <span>Game Physics</span>
-            </div>
-            <div class="project-links">
-              <a href="#" class="project-link" onclick="window.innerWidth <= 1200 ? document.getElementById('mobileGameToggle').click() : document.getElementById('gameToggle').click(); return false;">Play Game</a>
-              <!-- <a href="#" class="project-link">Source Code</a> -->
-            </div>
-          </div>
-
-          <div class="project-card">
-            <div class="project-header">
-              <h3>Cloud Calculator</h3>
-              <span class="project-year">2020</span>
-            </div>
-            <p class="project-desc">Deployed a production application on a Google Cloud virtual machine, configured DNS records, exposed it via a custom subdomain, and maintained uptime across instance restarts.</p>
-            <div class="project-tech">
-              <span>Google Cloud</span>
-              <span>Linux</span>
-              <span>DNS</span>
-              <span>Ubuntu</span>
-            </div>
-            <div class="project-links">
-              <a href="http://calculator.dnayadnaya.com" class="project-link">View</a>
-              <!-- <a href="#" class="project-link">Source Code</a> -->
-            </div>
-          </div>
+          </article>
         </div>
-
-        </div>
+      </div>
     </section>
 
     <!-- WALKER DIVIDER 2: CREATIVE -->
@@ -482,6 +507,7 @@
     <section id="contact">
       <div class="section-inner">
         <div class="section-title">
+          <p class="folio">04 / what's next</p>
           <h2>What's Next</h2>
         </div>
         <div class="contact-content">
