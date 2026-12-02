@@ -10,7 +10,7 @@
 
   <link rel="stylesheet" href="mediaqueries.css"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 
   <style>
     #gameLayer {
@@ -113,30 +113,60 @@
   <!-- (desktop) HERO -->
   <div id="desktopHero">
     <section id="hero">
-      <div class="heroText">
-        <h1 class="heroTitle">coder</h1>
-        <p class="heroP">code that <button id="gameToggle">clicks.</button></p>
+      <div class="hero-copy">
+        <h1 class="hero-name">Dnaya Wilson, Creative Developer</h1>
+        <dl class="legend">
+          <div class="legend-row">
+            <dt><span class="swatch swatch-ink" aria-hidden="true"></span>CODER</dt>
+            <dd class="heroP">code that <button id="gameToggle">clicks.</button></dd>
+          </div>
+          <div class="legend-row">
+            <dt><span class="swatch swatch-hatch" aria-hidden="true"></span>CREATOR</dt>
+            <dd class="heroP2">designs that captivate.</dd>
+          </div>
+        </dl>
       </div>
-
-      <div class="heroText">
-        <h1 class="heroTitle2">creator</h1>
-        <p class="heroP2">designs that captivate.</p>
-      </div>
-    </section>
-  </div>
-
-  <!-- (mobile) HERO -->
-  <div id="mobileHero">
-    <section>
-      <div class="mobileHeader">
-        <h1 class="mobileTitle">DNAYA <span class="wilson">WILSON</span></h1>
-        <h2 class="mobileSubtitle">Creative Developer</h2>
-        <p class="mobileP">CREATOR === <button id="mobileGameToggle">CODER</button>
+      <div class="hero-art">
+        <figure class="sketch-portrait">
+          <div class="sketch-stage">
+            <img src="/assets/DnayaInPastel.png" alt="Self-portrait, half photograph and half stippled drawing" width="1200" height="1600" decoding="async">
+          </div>
+          <figcaption>fig. 1, self-portrait</figcaption>
+        </figure>
+        <p class="signature" aria-hidden="true">Dnaya Wilson
+          <svg viewBox="0 0 220 18" preserveAspectRatio="none" focusable="false"><path d="M3 11 C 40 2, 80 15, 120 8 S 190 4, 217 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
         </p>
       </div>
     </section>
   </div>
-
+  <!-- (mobile) HERO -->
+  <div id="mobileHero">
+    <section>
+      <div class="mobileHeader">
+        <h1 class="mobileTitle">Dnaya Wilson</h1>
+        <h2 class="mobileSubtitle">Creative Developer</h2>
+        <figure class="sketch-portrait">
+          <div class="sketch-stage">
+            <img src="/assets/DnayaInPastel.png" alt="Self-portrait, half photograph and half stippled drawing" width="1200" height="1600" decoding="async">
+          </div>
+          <figcaption>fig. 1, self-portrait</figcaption>
+        </figure>
+        <dl class="legend">
+          <div class="legend-row">
+            <dt><span class="swatch swatch-ink" aria-hidden="true"></span><button id="mobileGameToggle">CODER</button></dt>
+            <dd class="mobileP">code that clicks.</dd>
+          </div>
+          <div class="legend-row">
+            <dt><span class="swatch swatch-hatch" aria-hidden="true"></span>CREATOR</dt>
+            <dd class="mobileP">designs that captivate.</dd>
+          </div>
+        </dl>
+        <p class="signature" aria-hidden="true">Dnaya Wilson
+          <svg viewBox="0 0 220 18" preserveAspectRatio="none" focusable="false"><path d="M3 11 C 40 2, 80 15, 120 8 S 190 4, 217 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </p>
+      </div>
+    </section>
+  </div>
   <!-- WALKER DIVIDER 0: FRONTEND -->
   <div class="walker-divider" id="walkerDivider0">
     <span class="wd-skill" data-skill="HTML">HTML</span>
@@ -572,6 +602,7 @@
 
   <!-- SCRIPT #2 -->
   <script type="module" src="game.js"></script>
+  <script type="module" src="sketch-portrait.js"></script>
 
   <!-- SCRIPT #3-->
   <script>

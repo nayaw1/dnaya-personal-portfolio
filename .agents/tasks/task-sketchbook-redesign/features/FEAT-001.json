@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Foundation and hero. Design tokens, fonts, paper grain, global focus/reduced-motion, nav + Developer Mode restyle, preloader restyle, tech strip + walker restyle, new hero markup (legend, signature, sketch figure) for desktop and mobile, sketch-portrait.js 3D sketch face with fallbacks. Independent of FEAT-002 content work but FEAT-002 builds on its tokens, so run first.",
+  "status": "completed",
+  "steps": [
+    "Read /Users/dnayawilson/Documents/GitHub/dnaya-personal-portfolio/.agents/tasks/sketchbook-redesign/plan.md (design decisions) fully before editing.",
+    "Run `git status --short`; if user WIP files are uncommitted, commit them first: git add game.js index.html mobilestyles.css script.js styles.css && git commit -m 'chore: checkpoint in-progress game and mobile fixes'. Leave .vscode/settings.json alone.",
+    "styles.css: replace :root tokens (paper/ink/graphite/rule/accent), remove Doto/Jersey @import, add Fraunces/IBM Plex Mono/Caveat; update index.html font <link>. Add paper grain on body::before, global :focus-visible, prefers-reduced-motion overrides. Restyle nav, .logo, .mode-toggle, creator-mode grid, preloader (.battery*, .label). Remove gradient/glow rules and gradientShift.",
+    "index.html: rewrite #desktopHero and #mobileHero markup: h1 'Dnaya Wilson, Creative Developer', <dl class=legend> with CODER (button#gameToggle in desktop; button#mobileGameToggle in mobile) and CREATOR entries and taglines unchanged, signature element (Caveat + SVG underline), <figure class=sketch-portrait> with <img src=/assets/DnayaInPastel.png alt=...> fallback and figcaption. Keep ids used by inline scripts.",
+    "styles.css: hide #particleCanvas; style legend, signature, figure fallback (grayscale/contrast/multiply, mask-image, CSS perspective tilt). mobilestyles.css and mediaqueries.css: remove PastelMe2 background, green Courier typing title and navy hamburger bg; add mobile hero stack.",
+    "Create sketch-portrait.js (ES module, `import * as THREE from 'three'`), add <script type=module src=sketch-portrait.js> after the importmap in index.html. Implement shader sketch + depth displacement + pointer tilt + idle sway; pause offscreen/hidden/game active; reduced-motion = single still frame; coarse pointer/mobile = lower segments, DPR cap 1.5, no pointer tilt; on any failure leave the <img> fallback. Tune the navy-background mask by viewing screenshots so no navy shows and hair is kept.",
+    "Restyle strip: .skill-rail-wrap, .skill-item(.active), .walker svg, .wd-skill, .wd-walker svg, mobile-rail/marquee to ink on paper using CSS stroke/fill overrides. Keep markup and scripts.",
+    "Commit in logical commits (foundation/nav; sketch portrait hero; strip/walkers)."
+  ],
+  "acceptance_criteria": [
+    "Desktop (1440x900) and mobile (390x844) hero show the face as graphite sketch on cream paper with visible depth, no navy rectangle, no gradients or pixel font.",
+    "CODER and CREATOR appear as a legend with swatches; a Caveat signature 'Dnaya Wilson' is present; taglines 'code that clicks.' and 'designs that captivate.' unchanged.",
+    "Clicking 'clicks.' (desktop) types DRIVES... then opens the game; mobile CODER button opens game; Developer Mode toggles label and persists.",
+    "With WebGL disabled and with --force-prefers-reduced-motion the hero still shows a sketch-styled face (fallback img or still frame).",
+    "Tech strip labels HTML, CSS, JavaScript, TypeScript, Angular, Three.js, Motion readable at both widths; walker still moves.",
+    "Tab focus shows a visible accent outline on nav links and buttons.",
+    "No new console errors (Uncaught/404) in headless Chrome stderr."
+  ],
+  "verification": [
+    "Serve from repo root and capture hero screenshots (desktop, mobile, no-WebGL, reduced-motion) per context.json; view them with read_file and confirm the criteria.",
+    "Capture stderr with --enable-logging=stderr and confirm no Uncaught or 404 lines."
+  ],
+  "blocked_reason": null,
+  "findings": "Tokens in styles.css :root (--paper/--ink/--graphite/--rule/--accent) plus legacy aliases (--bg,--text,--muted,--line,--panel,--shadow,--radius) so unrestyled sections still resolve; FEAT-002 can drop aliases. Body is now cream, but inner sections (#about,#deployments,#contact, .card, .t-card, dialog, footer, buttons) still use hard-coded white/rgba(255,255,255) and old styles, so they are low-contrast until FEAT-002. I replaced the old '#about,#deployments,#contact,.card,.t-card,dialog,nav {background: gradient !important}' rule with border-color only. Hero markup: .legend dl, .signature, figure.sketch-portrait > .sketch-stage > img; sketch-portrait.js adds canvas + .is-webgl to .sketch-stage. Developer Mode (data-mode=creator) now shows a graph grid on body::after and tech item numbers; behaviour logic untouched. Hero #mobileHero rules replaced in mobilestyles.css. Verification quirks: headless=new enforces ~500px min window width, so mobile shots were taken by iframing the page at 390px inside a 500px window; the 10s preloader and slow unpkg/three load under --virtual-time-budget made WebGL init flaky, so I used temporary copies (shot.html with preloader hidden, local three, and a 6s slow script to hold virtual time), all deleted after. Real pages unchanged. In screenshots 'nowebgl' shows the CSS img fallback (grayscale + mask) and 'reduced' shows a still WebGL frame at 4deg. Preloader still 10s (flagged for summary). Mobile has no menu (hamburger commented out), unchanged. Screenshots: .agents/tasks/sketchbook-redesign/screenshots/{hero-desktop,hero-mobile,strip-desktop,strip-mobile,nowebgl,reduced}.png. Mobile shot is 500 wide with 390 iframe."
+}

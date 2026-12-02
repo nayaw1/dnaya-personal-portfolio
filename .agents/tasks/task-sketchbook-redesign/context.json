@@ -1,0 +1,25 @@
+{
+  "project_type": "Static HTML/CSS/vanilla JS portfolio, no bundler. Three.js 0.160 via importmap (unpkg) used by game.js.",
+  "language": "HTML, CSS, JavaScript (ES modules for game.js)",
+  "build_system": "None. No package.json, node or npx installed. Assets referenced with absolute paths (/assets/...), so serve from repo root.",
+  "test_framework": "None. Verification = headless Chrome screenshots + console errors.",
+  "build_command": "none",
+  "test_command": "none (see verification_instructions)",
+  "verification_instructions": "cd /Users/dnayawilson/Documents/GitHub/dnaya-personal-portfolio && python3 -m http.server 8765 & ; CH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'; \"$CH\" --headless=new --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars --window-size=1440,900 --virtual-time-budget=16000 --enable-logging=stderr --v=0 --screenshot=<out.png> http://127.0.0.1:8765/index.html . Preloader takes 10s so budget must be >=15000. Full page: use tall window (1440x4600 desktop, 390x6500 mobile). Mobile layout is <=1200px width. View PNGs with read_file. Kill server when done.",
+  "snapshot_or_generated_files": "Screenshots to /Users/dnayawilson/Documents/GitHub/dnaya-personal-portfolio/.agents/tasks/sketchbook-redesign/screenshots/ and summary /Users/dnayawilson/Documents/GitHub/dnaya-personal-portfolio/.agents/tasks/sketchbook-redesign/summary.md",
+  "environment_constraints": "Do not touch game.js, index-old.html, existing assets, .vscode/settings.json. Never push. Game overlay (#gameLayer, #desktopLegend, #exitBtn) stays dark.",
+  "contribution_requirements": "No AGENTS rules beyond brief: keep content/links/functionality, responsive, accessible (contrast, focus-visible, prefers-reduced-motion), do not remove assets, commit in logical steps, note any behaviour change.",
+  "key_patterns": "Sections #about #deployments #contact on one page; hero duplicated as #desktopHero and #mobileHero (split at 1200px); inline scripts in index.html depend on ids: gameToggle, mobileGameToggle, modeToggle, walker, wdWalker0-2, walkerDivider0-2, openContact, contactDialog, contactForm; script.js has preloader, mode toggle, reveal observers. Legacy CSS has !important in mobilestyles.css hero rules.",
+  "relevant_files": [
+    "index.html",
+    "styles.css",
+    "mobilestyles.css",
+    "mediaqueries.css",
+    "script.js",
+    "sketch-portrait.js (new)",
+    "assets/DnayaInPastel.png",
+    "assets/placeholders/plate-placeholder.svg (new)",
+    "/Users/dnayawilson/Documents/GitHub/dnaya-personal-portfolio/.agents/tasks/sketchbook-redesign/plan.md"
+  ],
+  "directory_structure": "Root: index.html, styles.css, mobilestyles.css, mediaqueries.css, script.js, game.js, index-old.html (legacy), CHANGELOG.md; assets/ (images, textures, models/Car.glb, favicon)."
+}

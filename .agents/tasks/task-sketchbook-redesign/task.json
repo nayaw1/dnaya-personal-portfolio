@@ -1,0 +1,10 @@
+{
+  "task_id": "task-sketchbook-redesign",
+  "task_description": "Redesign Dnaya Wilson's static portfolio as an artist sketchbook: paper look, 3D-effect sketch portrait hero, CODER/CREATOR as legend + signature, inner pages as sketchbook plates. Full design decisions in /Users/dnayawilson/Documents/GitHub/dnaya-personal-portfolio/.agents/tasks/sketchbook-redesign/plan.md",
+  "status": "pending",
+  "feature_order": [
+    "FEAT-001",
+    "FEAT-002"
+  ],
+  "blocked_reason": null
+}

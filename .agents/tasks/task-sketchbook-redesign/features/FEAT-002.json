@@ -1,0 +1,32 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Inner pages and evidence. Restyle Who I Am, What I Build (plates with placeholders), What's Next, contact dialog, footer; scroll-reveal reduced-motion tweak; capture screenshots; write summary. Depends on FEAT-001 tokens.",
+  "status": "pending",
+  "steps": [
+    "Read /Users/dnayawilson/Documents/GitHub/dnaya-personal-portfolio/.agents/tasks/sketchbook-redesign/plan.md sections Who I Am, What I Build, What's Next.",
+    "Who I Am (#about, index.html ~215-323; styles.css .section-title, .resume-*, .skills-grid, .skill-tags): folio '02 / who i am', Fraunces italic ink title, hairline timeline, skills as plain inline text separated by '\u00b7' (keep <span>s), mono tagline for DESIGN. DEVELOP. DELIVER. Keep all copy.",
+    "What I Build (#deployments ~348-427; .projects-grid, .project-*): turn 4 cards into 4 alternating plates (figure + text). Create assets/placeholders/plate-placeholder.svg (pencil-hatch box labelled 'PLACEHOLDER: replace with project art'). Digital Illustration plate uses /assets/DnayaInPastel.png; the other three use the placeholder with data-placeholder=replace-me and an HTML comment naming what to swap. Tech list as mono line 'A / B / C'. Links as underlined text; keep hrefs and the PLAY GAME onclick exactly.",
+    "What's Next (#contact ~452-490; .contact-*, .cta-button): remove box/gradient/glow, large Fraunces italic heading, LinkedIn/GitHub text links with ink icons (same hrefs), #openContact outlined button inverting on hover. Restyle #contactDialog form (inputs, buttons) in paper/ink; leave Formspree script untouched. Footer: mono, hairline rule, unchanged copy.",
+    "script.js: in the .t-card and '#about .card' reveal blocks, if matchMedia('(prefers-reduced-motion: reduce)').matches skip hiding (show final state). Minimal change.",
+    "Mobile (<=1200px, 390px): ensure plates stack, folios fit, no horizontal scroll; adjust mobilestyles.css.",
+    "Capture screenshots into /Users/dnayawilson/Documents/GitHub/dnaya-personal-portfolio/.agents/tasks/sketchbook-redesign/screenshots/: hero, who-i-am, what-i-build, whats-next at desktop (1440 wide) and mobile (390 wide). Crop by using tall full-page windows; if a single full page image is used, also capture section-focused shots by scrolling via a one-off test URL hash is NOT possible (script clears hash), so use tall windows with --window-size and view them; name files <page>-desktop.png / <page>-mobile.png.",
+    "Write /Users/dnayawilson/Documents/GitHub/dnaya-personal-portfolio/.agents/tasks/sketchbook-redesign/summary.md: design decisions (palette, type, structure, 3D effect + degradation, Developer Mode change, stick figure/strip, preloader note, mobile has no menu note), files changed, placeholders to replace (list each placeholder plate and the file to swap), behaviour changes.",
+    "Commit: 'feat: sketchbook inner pages', 'docs: redesign summary and screenshots'."
+  ],
+  "acceptance_criteria": [
+    "Each of the four pages viewed at 1440 and 390 widths and saved as PNGs under /Users/dnayawilson/Documents/GitHub/dnaya-personal-portfolio/.agents/tasks/sketchbook-redesign/screenshots/.",
+    "Project links unchanged: Digital Illustration https://dnayawilson23.myportfolio.com/, Cloud Calculator http://calculator.dnayadnaya.com, PLAY GAME launches the game, LinkedIn https://www.linkedin.com/in/dnayawilson/, GitHub https://github.com/nayaw1.",
+    "No pills, boxed cards, gradients, glow or pixel font remain on the four pages.",
+    "Contact dialog opens from CONNECT, is legible, and Esc/Cancel close it.",
+    "No horizontal scroll at 390px; body text contrast >= 4.5:1 on paper.",
+    "summary.md exists and lists decisions, files changed, placeholders."
+  ],
+  "verification": [
+    "Serve from repo root; capture the screenshots; view each with read_file and confirm sketchbook look.",
+    "Headless Chrome stderr shows no Uncaught/404 errors.",
+    "`git status --short` clean except .vscode/settings.json; `git log --oneline` shows the logical commits."
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
