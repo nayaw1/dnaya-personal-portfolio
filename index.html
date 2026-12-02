@@ -936,61 +936,45 @@ function bindMobileButtons() {
       const walkerTorso = walker.querySelector('#walkerTorso');
       const handbag = walker.querySelector('#handbag');
       
-      let lastX = 0;
-      let lastTime = Date.now();
-      let isMoving = false;
-      let moveTimeout;
+      const svg = walker.querySelector('svg');
+      const links = Array.from(nav.querySelectorAll('.navLinks a'));
+      const seen = new Set();
+      let finished = false;     // all three links hovered at some point
+      let hovering = false;     // mouse is inside the nav
+      let targetLink = null;    // link she is walking to / standing at
+      let targetX = 0;
+      let overLink = null;      // link currently highlighted/pointed at
+      let posed = true;         // arrival pose already applied
       let walkCycle = 0;
-      let walkSpeed = 0.15;
+      let facing = 1;
+      let lastT = 0;
+      let raf = 0;
+      const SPEED = 380;        // px per second, constant
+      const STRIDE = 0.045;     // walk-cycle radians per px
+      const LANE_DY = 8;        // front lane: just below the text baseline
+      let x = 0, y = 0;
 
-      // Animate walking
-      function animateWalk() {
-        if (!isMoving) return;
-        
-        walkCycle += walkSpeed;
-        
-        // Enhanced leg swing with easing
-        const legSwing = Math.sin(walkCycle) * 12;
-        const legY = Math.abs(Math.sin(walkCycle)) * 2; // Lift leg slightly
-        
-        // Enhanced arm swing
-        const armSwing = Math.sin(walkCycle) * 6;
-        const armY = Math.sin(walkCycle * 2) * 1;
-        
-        // Body bob (vertical bounce)
-        const bodyBob = Math.abs(Math.sin(walkCycle * 2)) * 2;
-        walkerBody.style.transform = `translateY(${bodyBob}px)`;
-        
-        // Head tilt based on leg position
-        const headTilt = Math.sin(walkCycle) * 3;
-        walkerHead.style.transform = `rotate(${headTilt}deg)`;
+      // Walk cycle frame (legs/arms/bag/head/body bob)
+      function applyWalkPose(c) {
+        const legSwing = Math.sin(c) * 12;
+        const legY = Math.abs(Math.sin(c)) * 2;
+        const armSwing = Math.sin(c) * 6;
+        const armY = Math.sin(c * 2) * 1;
+        walkerBody.style.transform = `translateY(${Math.abs(Math.sin(c * 2)) * 2}px)`;
+        walkerHead.style.transform = `rotate(${Math.sin(c) * 3}deg)`;
         walkerHead.style.transformOrigin = 'center';
-        
-        // Left leg steps forward/back with lift
         legLeft.setAttribute('x2', 28 + legSwing);
         legLeft.setAttribute('y2', 50 - legY);
-        
-        // Right leg steps opposite with lift
         legRight.setAttribute('x2', 36 - legSwing);
         legRight.setAttribute('y2', 50 - (2 - legY));
-        
-        // Arms swing opposite to legs with vertical motion
         armLeft.setAttribute('x2', 22 - armSwing);
         armLeft.setAttribute('y2', 30 + armY);
-        
-        const rightArmX = 42 + armSwing;
-        const rightArmY = 30 - armY;
-        armRight.setAttribute('x2', rightArmX);
-        armRight.setAttribute('y2', rightArmY);
-        
-        // Handbag follows right arm with slight swing
-        const bagSwing = Math.sin(walkCycle) * 3;
-        handbag.style.transform = `translate(${rightArmX - 42}px, ${rightArmY - 30}px) rotate(${bagSwing}deg)`;
+        const rx = 42 + armSwing, ry = 30 - armY;
+        armRight.setAttribute('x2', rx);
+        armRight.setAttribute('y2', ry);
+        handbag.style.transform = `translate(${rx - 42}px, ${ry - 30}px) rotate(${Math.sin(c) * 3}deg)`;
         handbag.style.transformOrigin = '43.5px 30px';
-        
-        requestAnimationFrame(animateWalk);
       }
-
       function setPose() {
         const isCreator = finished || document.documentElement.getAttribute('data-mode') === 'creator';
         legLeft.setAttribute('x2', '26');
@@ -1017,112 +1001,138 @@ function bindMobileButtons() {
         }
         walkerBody.style.transform = 'translateY(0)';
       }
+      // Point at the link she is standing beside (arm out toward it, bag follows)
+      function pointPose() {
+        legLeft.setAttribute('x2', 28);
+        legLeft.setAttribute('y2', 50);
+        legRight.setAttribute('x2', 36);
+        legRight.setAttribute('y2', 50);
+        armLeft.setAttribute('x2', 22);
+        armLeft.setAttribute('y2', 30);
+        armRight.setAttribute('x2', 47);
+        armRight.setAttribute('y2', 14);
+        handbag.style.transform = 'translate(5px, -16px)';
+        walkerBody.style.transform = 'translateY(0)';
+        walkerHead.style.transform = 'rotate(0deg)';
+      }
+      // Spot beside a link: left of the first link (pose 1 spot), in the gap before the others
+      function standX(i) {
+        const navLeft = nav.getBoundingClientRect().left;
+        return links[i].getBoundingClientRect().left - navLeft - (i === 0 ? 32 : 16);
+      }
       // Rest spot: left of "Who I Am"; once all three links were hovered, right of "What's Next"
-      const links = Array.from(nav.querySelectorAll('.navLinks a'));
-      const seen = new Set();
-      let finished = false;
-      let overLink = null;
       function restX() {
         const navLeft = nav.getBoundingClientRect().left;
         if (finished) return links[links.length - 1].getBoundingClientRect().right - navLeft + 32;
-        return links[0].getBoundingClientRect().left - navLeft - 32;
+        return standX(0);
       }
-      let hovering = false;
-      function restWalker() {
-        isMoving = false;
-        clearTimeout(moveTimeout);
-        walker.style.left = restX() + 'px';
-        setPose();
+      function render() {
+        walker.style.left = x + 'px';
+        walker.style.transform = `translate(-50%, calc(-50% + ${y}px))`;
+        svg.style.transform = facing === -1 ? 'scaleX(-1)' : '';
       }
-      window.restWalker = restWalker;
-      restWalker();
-      window.addEventListener('resize', () => { if (!hovering) restWalker(); });
-      window.addEventListener('load', () => { if (!hovering) restWalker(); });
-      new MutationObserver(() => { if (!hovering) setPose(); })
-        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
-      // Track which links were hovered and highlight the one she is at
-      nav.addEventListener('mouseover', (e) => {
-        const a = e.target.closest('.navLinks a');
-        if (overLink && overLink !== a) overLink.classList.remove('walker-at');
-        overLink = a;
-        if (a) {
-          a.classList.add('walker-at');
-          seen.add(a);
-          if (seen.size === links.length) finished = true;
-        }
-      });
-      // Point at the link she is standing at (arm out toward it, bag follows)
-      function pointAtLink() {
-        armRight.setAttribute('x2', '47');
-        armRight.setAttribute('y2', '14');
-        handbag.style.transform = 'translate(5px, -16px)';
-      }
-      nav.addEventListener('mouseleave', () => {
+      function clearHighlight() {
         if (overLink) overLink.classList.remove('walker-at');
         overLink = null;
-        if (reduceMotion.matches) { hovering = false; restWalker(); }
-      });
-      if (reduceMotion.matches) return;
-      nav.addEventListener('mouseenter', () => {
-        hovering = true;
-        clearTimeout(leaveTimeout);
-        walker.style.transition = 'none';
-      });
-      nav.addEventListener('mousemove', (e) => {
-        hovering = true;
-        const rect = nav.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const now = Date.now();
-        const deltaTime = now - lastTime;
-        const deltaX = Math.abs(x - lastX);
-        const speed = deltaX / (deltaTime || 1);
-        walkSpeed = Math.min(0.3, 0.1 + speed * 0.5);
-        if (deltaX > 1) {
-          if (!isMoving) {
-            isMoving = true;
-            animateWalk();
-          }
-          clearTimeout(moveTimeout);
-          moveTimeout = setTimeout(() => {
-            isMoving = false;
-            // Reset to standing position
-            legLeft.setAttribute('x2', 28);
-            legLeft.setAttribute('y2', 50);
-            legRight.setAttribute('x2', 36);
-            legRight.setAttribute('y2', 50);
-            armLeft.setAttribute('x2', 22);
-            armLeft.setAttribute('y2', 30);
-            armRight.setAttribute('x2', 42);
-            armRight.setAttribute('y2', 30);
-            handbag.style.transform = 'translate(0, 0) rotate(0deg)';
-            walkerBody.style.transform = 'translateY(0)';
-            walkerHead.style.transform = 'rotate(0deg)';
-            if (overLink) pointAtLink();
-          }, 150);
+      }
+      function arrive() {
+        posed = true;
+        facing = 1;
+        render();
+        if (targetLink && hovering) {
+          clearHighlight();
+          overLink = targetLink;
+          overLink.classList.add('walker-at');
+          pointPose();
+        } else {
+          setPose();
         }
-        lastX = x;
-        lastTime = now;
-        // Keep her out of the link text: if the mouse is over a link, stand in the gap beside it
-        let wx = Math.max(0, Math.min(rect.width, x));
-        const half = 18, pad = 6;
-        let side = 0;
-        for (const l of links) {
-          const r = l.getBoundingClientRect();
-          const L = r.left - rect.left - pad, R = r.right - rect.left + pad;
-          if (wx > L - half && wx < R + half) {
-            if (wx - L < R - wx) { wx = L - half; side = 1; } else { wx = R + half; side = -1; }
-            break;
+      }
+      function tick(t) {
+        raf = 0;
+        const dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 1 / 60;
+        lastT = t;
+        let step = SPEED * dt;
+        let moved = 0;
+        const laneY = LANE_DY;
+        if (Math.abs(x - targetX) > 0.5) {
+          // go down into the front lane first, then walk across
+          if (y < laneY - 0.01) {
+            const d = Math.min(step, laneY - y);
+            y += d; moved += d; step -= d;
           }
+          if (y >= laneY - 0.01 && step > 0) {
+            const dist = targetX - x;
+            const d = Math.min(step, Math.abs(dist));
+            x += Math.sign(dist) * d; moved += d;
+            facing = dist > 0 ? 1 : -1;
+          }
+        } else if (y > 0.01) {
+          // reached the gap: step back up beside the link
+          x = targetX;
+          const d = Math.min(step, y);
+          y -= d; moved += d;
         }
-        walker.style.left = wx + 'px';
-        walker.querySelector('svg').style.transform = side === -1 ? 'scaleX(-1)' : '';
+        if (moved > 0) {
+          posed = false;
+          walkCycle += moved * STRIDE;
+          applyWalkPose(walkCycle);
+          render();
+          raf = requestAnimationFrame(tick);
+        } else {
+          x = targetX; y = 0;
+          lastT = 0;
+          if (!posed) arrive(); else render();
+        }
+      }
+      function goTo(tx) {
+        targetX = tx;
+        if (reduceMotion.matches) {
+          x = tx; y = 0; facing = 1;
+          arrive();
+          return;
+        }
+        if (Math.abs(x - tx) <= 0.5 && y <= 0.01) {
+          arrive();
+          return;
+        }
+        posed = false;
+        if (!raf) raf = requestAnimationFrame(tick);
+      }
+      function snapRest() {
+        targetLink = null;
+        clearHighlight();
+        targetX = x = restX();
+        y = 0; facing = 1;
+        posed = true;
+        setPose();
+        render();
+      }
+      window.restWalker = () => { if (!hovering) snapRest(); };
+      snapRest();
+      window.addEventListener('resize', () => { if (!hovering) snapRest(); });
+      window.addEventListener('load', () => { if (!hovering) snapRest(); });
+      new MutationObserver(() => { if (!hovering && posed) setPose(); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+
+      nav.addEventListener('mouseenter', () => { hovering = true; });
+      // The link under the mouse is her target; she walks there and stops beside it
+      nav.addEventListener('mouseover', (e) => {
+        hovering = true;
+        const a = e.target.closest('.navLinks a');
+        if (!a) return;
+        seen.add(a);
+        if (seen.size === links.length) finished = true;
+        if (a === targetLink) return;
+        targetLink = a;
+        clearHighlight();
+        goTo(standX(links.indexOf(a)));
       });
       nav.addEventListener('mouseleave', () => {
         hovering = false;
-        walker.style.transition = 'left .6s ease';
-        walker.querySelector('svg').style.transform = '';
-        restWalker();
-        leaveTimeout = setTimeout(() => { walker.style.transition = 'none'; }, 700);
+        targetLink = null;
+        clearHighlight();
+        goTo(restX());
       });
     });
   </script>
