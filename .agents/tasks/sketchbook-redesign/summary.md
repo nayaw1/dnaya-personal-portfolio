@@ -64,3 +64,5 @@ The screenshots were taken from temporary copies of the page, which have since b
 - a wrapper page put the site in a 390px iframe.
 
 The real pages were not changed for screenshots.
+## Integration check (iteration 1)
+Served the real page from the repo root and captured it with headless Chrome (1440 wide full page, hero, no-WebGL, reduced motion). The only console output was the expected `sketch-portrait: falling back to image` message, because this sandbox cannot create a WebGL context. The CSS image fallback renders the sketch face in all cases. All ids used by the inline scripts (game toggles, mode toggle, walkers, contact dialog and form, game layer) are present. `game.js` and `index-old.html` are untouched. No seam fixes were needed. The click-through of game launch, Developer Mode and the dialog was not re-run in this step, since headless Chrome cannot click without extra tooling. FEAT-001 and FEAT-002 checked them. The mobile capture from the live page stays on the preloader at the 500px window width, so the mobile screenshots are the earlier wrapper-based ones.
