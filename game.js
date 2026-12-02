@@ -1,15 +1,5 @@
 import * as THREE from 'three';
 
-function getPointOnOval2D(t, Rx, Rz) {
-  return new THREE.Vector2(Math.cos(t) * Rx, Math.sin(t) * Rz);
-}
-
-function getPointOnOval(progress01) {
-  const t = progress01 * Math.PI * 2;
-  const v2 = getPointOnOval2D(t, TRACK_OUTER_RADIUS_X - TRACK_WIDTH * 0.5, TRACK_OUTER_RADIUS_Z - TRACK_WIDTH * 0.5);
-  return new THREE.Vector3(v2.x, 0, v2.y);
-}
-
 // ======== Audio System ========
 function initAudio() {
   if (isAudioInitialized) return;
@@ -172,9 +162,20 @@ function initGame() {
   let checkpoints = [];   // {p:THREE.Vector3, n:THREE.Vector2} line normals around the oval used for lap logic
   let coinGroup, coinsCollected = 0;
   let nextCheckpoint = 0;
+  let prevSide = null;
   let lap = 0;
   let lapStartTime = 0;
   let bestLap = null;
+
+  // Countdown
+  let countdown = 0;
+  let countdownStepAt = 0; // performance.now() timestamp when next step fires
+
+  // Ghost car
+  let ghostFrames = [];
+  let bestGhostFrames = [];
+  let ghostRig = null;
+
   const ui = ensureUI();
 
   // Car physics parameters (arcade)
@@ -196,24 +197,26 @@ function initGame() {
   let boost = params.maxBoost;
 
   // Track geometry parameters
-  const TRACK_OUTER_RADIUS_X = 200; // long axis (x)
-  const TRACK_OUTER_RADIUS_Z = 120; // short axis (z)
-  const TRACK_WIDTH = 18;           // asphalt width
-  const APRON_WIDTH = 6;            // inner light asphalt
+  const TRACK_OUTER_RADIUS_X = 80;
+  const TRACK_OUTER_RADIUS_Z = 80;
+  const TRACK_WIDTH = 18;
+  const APRON_WIDTH = 0;
   const WALL_HEIGHT = 2.2;
+  const LOOP_OFFSET = 55; // centres of the two loops on Z axis — less than R so loops overlap into a figure-8
 
   // ======== bootstrap ========
 // Don't auto-start, wait for manual trigger
 window.startGame = function() {
-  if (!renderer) setup();
+  if (!renderer) { setup(); start(); } else { if (rafId) cancelAnimationFrame(rafId); rafId = null; running = false; keys = {}; start(); }
 };
 
   function setup() {
     // Renderer
     renderer = new THREE.WebGLRenderer({ antialias: true, canvas: canvas || undefined });
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.autoClear = true;
+    renderer.autoClearColor = true;
     // Ensure the canvas is actually in the DOM and visible
     const mount = gameLayer || document.body;
     if (canvas) {
@@ -322,9 +325,6 @@ window.startGame = function() {
     // Toggle/start
     if (toggleBtn) toggleBtn.addEventListener('click', () => (running ? stop() : start()));
     if (exitBtn) exitBtn.addEventListener('click', stop);
-
-    // Start immediately if no toggle present
-    start();
   }
 
   function onResize() {
@@ -341,13 +341,26 @@ window.startGame = function() {
     ui.root.style.display = 'block';
     lap = 0;
     bestLap = null;
-    nextCheckpoint = 0;
+    prevSide = -1;
     speed = 0;
-    heading = -Math.PI / 2; // facing +Z (down the front stretch)
+    heading = Math.PI;
     boost = params.maxBoost;
-    carRig.position.copy(getPointOnOval(0.262));
+    coinsCollected = 0;
+    ghostFrames = [];
+    carRig.position.copy(getPointOnOval(0.0));
     carRig.rotation.y = heading;
-    lapStartTime = performance.now();
+    // Build ghost mesh if not yet created
+    if (!ghostRig) {
+      ghostRig = buildGhostCar();
+      scene.add(ghostRig);
+    }
+    ghostRig.visible = false;
+    // Start countdown using wall-clock time, not frame dt
+    countdown = 3;
+    countdownStepAt = performance.now() + 1000;
+    showCountdown(countdown);
+    lapStartTime = 0;
+    clock.getDelta(); // flush accumulated delta
     animate();
   }
 
@@ -356,6 +369,7 @@ window.startGame = function() {
     if (exitBtn) exitBtn.style.display = 'none';
     const controls = document.getElementById('controls');
     if (controls) controls.style.display = 'none';
+    hideCountdown();
     running = false;
     ui.root.style.display = 'none';
     if (rafId) cancelAnimationFrame(rafId);
@@ -372,128 +386,112 @@ window.startGame = function() {
 
   // ======== build track ========
 
-  function buildOvalTrack() {
-    // Create an oval using parametric points (outer & inner), then build a single extruded shape.
-    const steps = 256;
-
-    // Outer oval radii
-    const Rx = TRACK_OUTER_RADIUS_X;
-    const Rz = TRACK_OUTER_RADIUS_Z;
-    const outer = [];
-    for (let i = 0; i < steps; i++) {
-      const t = (i / steps) * Math.PI * 2;
-      outer.push(new THREE.Vector2(Math.cos(t) * Rx, Math.sin(t) * Rz));
+  // Returns a point on the figure-8 centre-line.
+  // The 8 is two circles of radius R offset ±LOOP_OFFSET on Z, joined at the origin.
+  // progress 0→0.5 = top loop (negative Z), 0.5→1 = bottom loop (positive Z).
+  function fig8CentreLine(progress01) {
+    const half = TRACK_OUTER_RADIUS_X - TRACK_WIDTH * 0.5;
+    if (progress01 < 0.5) {
+      const t = progress01 * 2 * Math.PI * 2;          // 0 → 2π  (top loop)
+      return new THREE.Vector3(Math.cos(t) * half, 0, Math.sin(t) * half - LOOP_OFFSET);
+    } else {
+      const t = (progress01 - 0.5) * 2 * Math.PI * 2;  // 0 → 2π  (bottom loop, reversed)
+      return new THREE.Vector3(-Math.cos(t) * half, 0, Math.sin(t) * half + LOOP_OFFSET);
     }
+  }
 
-    // Inner edge of asphalt (outer minus width)
-    const rInnerX = Rx - TRACK_WIDTH;
-    const rInnerZ = Rz - TRACK_WIDTH;
-    const inner = [];
-    for (let i = steps - 1; i >= 0; i--) {
-      const t = (i / steps) * Math.PI * 2;
-      inner.push(new THREE.Vector2(Math.cos(t) * rInnerX, Math.sin(t) * rInnerZ));
-    }
+  function getPointOnOval(progress01) {
+    return fig8CentreLine(progress01);
+  }
 
-    // Apron inner (asphalt inner minus apron width)
-    const rApronX = rInnerX - APRON_WIDTH;
-    const rApronZ = rInnerZ - APRON_WIDTH;
-
-    // Asphalt shape with hole for the infield (apron area will be another mesh)
-    const asphaltShape = new THREE.Shape(outer);
-    const hole = new THREE.Path(inner);
-    asphaltShape.holes.push(hole);
-
-    const asphaltGeo = new THREE.ExtrudeGeometry(asphaltShape, { depth: 0.2, bevelEnabled: false, curveSegments: 64 });
-    asphaltGeo.rotateX(-Math.PI / 2);
-    const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x2e2e2e, roughness: 1.0, metalness: 0.0 });
-    const asphaltMesh = new THREE.Mesh(asphaltGeo, asphaltMat);
-    asphaltMesh.receiveShadow = true;
-    asphaltMesh.castShadow = false;
-
-    // Apron (lighter asphalt ring)
-    const apronOuter = inner.slice().reverse();
-    const apronInner = [];
-    for (let i = steps - 1; i >= 0; i--) {
-      const t = (i / steps) * Math.PI * 2;
-      apronInner.push(new THREE.Vector2(Math.cos(t) * rApronX, Math.sin(t) * rApronZ));
-    }
-    const apronShape = new THREE.Shape(apronOuter);
-    apronShape.holes.push(new THREE.Path(apronInner));
-    const apronGeo = new THREE.ExtrudeGeometry(apronShape, { depth: 0.05, bevelEnabled: false, curveSegments: 64 });
-    apronGeo.rotateX(-Math.PI / 2);
-    const apronMat = new THREE.MeshStandardMaterial({ color: 0x4a4a4a, roughness: 1.0 });
-    const apronMesh = new THREE.Mesh(apronGeo, apronMat);
-    apronMesh.position.y = 0.01;
-    apronMesh.receiveShadow = true;
-
-    // Low walls around outer edge
-    const wallPts = [];
+  // Build a ring (annulus) shape for one loop, offset on Z
+  function buildLoopMesh(R, Ri, oz, mat, steps) {
+    const outerPts = [];
+    const innerPts = [];
     for (let i = 0; i <= steps; i++) {
       const t = (i / steps) * Math.PI * 2;
-      const x = Math.cos(t) * (Rx + 0.5);
-      const z = Math.sin(t) * (Rz + 0.5);
-      wallPts.push(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, WALL_HEIGHT, z));
+      outerPts.push(new THREE.Vector2(Math.cos(t) * R,  Math.sin(t) * R  + oz));
+      innerPts.push(new THREE.Vector2(Math.cos(t) * Ri, Math.sin(t) * Ri + oz));
     }
-    const wallGeo = new THREE.BufferGeometry().setFromPoints(wallPts);
-    const wallMat = new THREE.LineBasicMaterial({ color: 0xffffff });
-    const wallLines = new THREE.LineSegments(wallGeo, wallMat);
+    const shape = new THREE.Shape(outerPts);
+    shape.holes.push(new THREE.Path(innerPts.reverse()));
+    const geo = new THREE.ShapeGeometry(shape, 64);
+    geo.rotateX(-Math.PI / 2);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.y = 0.01;
+    mesh.receiveShadow = true;
+    return mesh;
+  }
 
-    // Start/finish checkerboard (generated texture)
-    const checker = makeCheckerTexture(16, 16);
-    const sfWidth = TRACK_WIDTH;
+  function buildOvalTrack() {
+    const steps = 256;
+    const R  = TRACK_OUTER_RADIUS_X;
+    const Ri = R - TRACK_WIDTH;
+    const asphaltMat = new THREE.MeshStandardMaterial({
+      color: 0x2e2e2e, roughness: 1.0, metalness: 0.0
+    });
+
+    const trackGroup = new THREE.Group();
+
+    // LOOP_OFFSET(55) < R(80) so the two rings overlap at the centre, forming a figure-8 crossing.
+    [-LOOP_OFFSET, LOOP_OFFSET].forEach(oz => {
+      trackGroup.add(buildLoopMesh(R, Ri, oz, asphaltMat, steps));
+    });
+
+    // Walls — outer edge of each loop, excluding arcs that pass through the other loop's interior
+    const wallMat = new THREE.LineBasicMaterial({ color: 0xffffff });
+    const wallPts = [];
+    [-LOOP_OFFSET, LOOP_OFFSET].forEach(oz => {
+      const otherOz = -oz;
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * Math.PI * 2;
+        const wx = Math.cos(t) * (R + 0.5);
+        const wz = Math.sin(t) * (R + 0.5) + oz;
+        // Skip this post if it sits inside the other loop's outer boundary (= it's a crossing arc, not an exterior wall)
+        const distFromOther = Math.sqrt(wx * wx + (wz - otherOz) * (wz - otherOz));
+        if (distFromOther <= R + 1) continue;
+        wallPts.push(new THREE.Vector3(wx, 0, wz), new THREE.Vector3(wx, WALL_HEIGHT, wz));
+      }
+    });
+    const wallLines = new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints(wallPts),
+      wallMat
+    );
+
+    // Start/finish line — bottom of the top loop, with "DW" initials as the stripe
+    const dwTex = makeDWTexture();
     const sfPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.2, TRACK_WIDTH),
-      new THREE.MeshBasicMaterial({ map: checker, transparent: true })
+      new THREE.PlaneGeometry(TRACK_WIDTH, 4),
+      new THREE.MeshBasicMaterial({ map: dwTex, transparent: true, depthWrite: false })
     );
     sfPlane.rotation.x = -Math.PI / 2;
-    // Position at the boundary between asphalt and apron
-    const boundaryZ = (TRACK_OUTER_RADIUS_Z - TRACK_WIDTH) + 9.18;
-    sfPlane.position.set(-10, 0.25, boundaryZ);
+    sfPlane.position.set(0, 0.02, -LOOP_OFFSET - R + TRACK_WIDTH * 0.5);
+    sfPlane.renderOrder = 1;
 
-    // Checkpoint lines (four quadrants)
-    const cps = [];
-    const quadAngles = [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5]; // +X, +Z, -X, -Z (clockwise order when driving CCW)
-    for (let i = 0; i < quadAngles.length; i++) {
-      const t = quadAngles[i];
-      const p = getPointOnOval2D(t, (rInnerX + Rx) * 0.5, (rInnerZ + Rz) * 0.5);
-      // Normal pointing 'forward' along driving direction (CCW); use tangent rotated -90°
-      const tangent = new THREE.Vector2(-Math.sin(t), Math.cos(t));
-      cps.push({ p: new THREE.Vector3(p.x, 0, p.y), n: tangent });
-    }
+    const sfZ = sfPlane.position.z;
+    const cps = [{ p: new THREE.Vector3(0, 0, sfZ), n: new THREE.Vector2(0, 1) }];
 
-    return { track: asphaltMesh, wall: wallLines, apron: apronMesh, startFinish: sfPlane, cps };
+    return { track: trackGroup, wall: wallLines, apron: new THREE.Group(), startFinish: sfPlane, cps };
   }
-
-  function getPointOnOval2D(t, Rx, Rz) {
-    return new THREE.Vector2(Math.cos(t) * Rx, Math.sin(t) * Rz);
-  }
-  
-  function getPointOnOval(progress01) {
-    const t = progress01 * Math.PI * 2;
-    const v2 = getPointOnOval2D(t, TRACK_OUTER_RADIUS_X - TRACK_WIDTH * 0.5, TRACK_OUTER_RADIUS_Z - TRACK_WIDTH * 0.5);
-    return new THREE.Vector3(v2.x, 0, v2.y);
-  }  
 
   function buildLaneDashes() {
-    // White dashed line around the middle of the asphalt
-    const Rx = TRACK_OUTER_RADIUS_X - TRACK_WIDTH * 0.5;
-    const Rz = TRACK_OUTER_RADIUS_Z - TRACK_WIDTH * 0.5;
-    const geom = new THREE.BufferGeometry();
+    const R = TRACK_OUTER_RADIUS_X - TRACK_WIDTH * 0.5;
     const pts = [];
-    const segments = 300;
+    const segments = 200;
     const dashEvery = 4;
-    for (let i = 0; i < segments; i++) {
-      const t0 = (i / segments) * Math.PI * 2;
-      const t1 = ((i + 0.5) / segments) * Math.PI * 2;
-      if (i % dashEvery === 0) {
-        const a = getPointOnOval2D(t0, Rx, Rz);
-        const b = getPointOnOval2D(t1, Rx, Rz);
-        pts.push(new THREE.Vector3(a.x, 0.25, a.y), new THREE.Vector3(b.x, 0.25, b.y));
+    [-LOOP_OFFSET, LOOP_OFFSET].forEach(oz => {
+      for (let i = 0; i < segments; i++) {
+        if (i % dashEvery !== 0) continue;
+        const t0 = (i / segments) * Math.PI * 2;
+        const t1 = ((i + 0.5) / segments) * Math.PI * 2;
+        pts.push(
+          new THREE.Vector3(Math.cos(t0) * R, 0.02, Math.sin(t0) * R + oz),
+          new THREE.Vector3(Math.cos(t1) * R, 0.02, Math.sin(t1) * R + oz)
+        );
       }
-    }
-    geom.setFromPoints(pts);
-    const mat = new THREE.LineBasicMaterial({ color: 0xffffff });
-    return new THREE.LineSegments(geom, mat);
+    });
+    const geom = new THREE.BufferGeometry().setFromPoints(pts);
+    return new THREE.LineSegments(geom, new THREE.LineBasicMaterial({ color: 0xffffff }));
   }
 
   function buildInitials() {
@@ -584,8 +582,8 @@ window.startGame = function() {
     
     group.add(wGroup);
     
-    // Position in center of infield
-    group.position.set(0, 0, 0);
+    // Position in the top loop's infield centre
+    group.position.set(0, 0, -LOOP_OFFSET);
     group.rotation.y = Math.PI / 2; // Rotate so it's readable from the track
     
     return group;
@@ -645,36 +643,58 @@ window.startGame = function() {
   }
   
   
-  function makeCheckerTexture(w, h) {
+  function makeDWTexture() {
     const cvs = document.createElement('canvas');
-    cvs.width = w; cvs.height = h;
+    cvs.width = 512; cvs.height = 128;
     const ctx = cvs.getContext('2d');
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const black = ((x ^ y) & 1) === 0;
-        ctx.fillStyle = black ? '#000' : '#fff';
-        ctx.fillRect(x, y, 1, 1);
-      }
+
+    // Black base
+    ctx.fillStyle = '#111';
+    ctx.fillRect(0, 0, 512, 128);
+
+    // Checkered top and bottom strips
+    const tileSize = 16;
+    for (let col = 0; col < 512 / tileSize; col++) {
+      const black = col % 2 === 0;
+      ctx.fillStyle = black ? '#000' : '#fff';
+      ctx.fillRect(col * tileSize, 0, tileSize, tileSize);
+      ctx.fillStyle = black ? '#fff' : '#000';
+      ctx.fillRect(col * tileSize, 128 - tileSize, tileSize, tileSize);
     }
+
+    // Gold "DW" centred
+    ctx.font = 'bold 88px system-ui, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFD700';
+    ctx.shadowColor = '#000';
+    ctx.shadowBlur = 6;
+    ctx.fillText('DW', 256, 66);
+
     const tex = new THREE.CanvasTexture(cvs);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(1, 1);
     tex.anisotropy = 8;
     return tex;
   }
 
-  function getPointOnOval2D(t, Rx, Rz) {
-    return new THREE.Vector2(Math.cos(t) * Rx, Math.sin(t) * Rz);
-  }
-
-  function getPointOnOval(progress01) {
-    const t = progress01 * Math.PI * 2;
-    const v2 = getPointOnOval2D(t, TRACK_OUTER_RADIUS_X - TRACK_WIDTH * 0.5, TRACK_OUTER_RADIUS_Z - TRACK_WIDTH * 0.5);
-    return new THREE.Vector3(v2.x, 0, v2.y);
-  }
-
   // ======== update ========
   function update(dt) {
+    // Countdown phase — block all input
+    if (countdown > 0) {
+      if (performance.now() >= countdownStepAt) {
+        countdown--;
+        countdownStepAt += 1000;
+        if (countdown === 0) {
+          showCountdown('GO!');
+          lapStartTime = performance.now();
+          prevSide = -1;
+          clock.getDelta(); // flush any accumulated delta so first physics frame is clean
+          setTimeout(() => hideCountdown(), 800);
+        } else {
+          showCountdown(countdown);
+        }
+      }
+      return;
+    }
     // Desktop keyboard input
     const kbForward = keys['w'] || keys['arrowup'];
     const kbBack    = keys['s'] || keys['arrowdown'];
@@ -762,6 +782,57 @@ window.startGame = function() {
         wheel.rotation.x += wheelRotation;
       });
     }
+
+    // Coin collection + bounce animation
+    if (coinGroup) {
+      const carPos = carRig.position;
+      const t = performance.now() / 1000;
+      coinGroup.children.forEach((coin, i) => {
+        if (!coin.userData.alive) return;
+        // Bounce
+        coin.position.y = 1.8 + Math.sin(t * 2.5 + i * 0.4) * 0.6;
+        coin.rotation.z += dt * 2;
+        // Collect
+        const dx = coin.position.x - carPos.x;
+        const dz = coin.position.z - carPos.z;
+        if (Math.sqrt(dx * dx + dz * dz) < 3.5) {
+          coin.userData.alive = false;
+          coin.visible = false;
+          coinsCollected++;
+          if (ui.coins) ui.coins.textContent = coinsCollected;
+        }
+      });
+    }
+
+    // Ghost recording — store elapsed time with each frame
+    ghostFrames.push({ x: carRig.position.x, z: carRig.position.z, h: heading, t: performance.now() - lapStartTime });
+
+    // Ghost playback — seek by elapsed time so ghost takes exactly as long as best lap
+    if (bestGhostFrames.length > 0 && ghostRig) {
+      ghostRig.visible = true;
+      const elapsed = performance.now() - lapStartTime;
+      // Binary search for the closest frame by time
+      let lo = 0, hi = bestGhostFrames.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (bestGhostFrames[mid].t < elapsed) lo = mid + 1; else hi = mid;
+      }
+      const gf = bestGhostFrames[lo];
+      ghostRig.position.set(gf.x, 0.3, gf.z);
+      ghostRig.rotation.y = gf.h;
+    }
+
+    // Confine car to track
+    confineToPlayableArea();
+
+    // Lap + checkpoint logic
+    handleCheckpointsAndLaps();
+
+    // HUD updates
+    if (ui.speed) ui.speed.textContent = Math.round(Math.abs(speed));
+    if (ui.lap)   ui.lap.textContent   = lap;
+    if (ui.lapTimer) ui.lapTimer.textContent = formatMs(performance.now() - lapStartTime);
+    if (ui.best)  ui.best.textContent  = bestLap != null ? formatMs(bestLap) : '--:--.--';
   }
 
   function formatMs(ms) {
@@ -773,59 +844,128 @@ window.startGame = function() {
   }
 
   function pointInAsphalt(x, z) {
-    // inside outer ellipse && outside inner ellipse (asphalt ring)
-    const inOuter = (x*x)/(TRACK_OUTER_RADIUS_X*TRACK_OUTER_RADIUS_X) + (z*z)/(TRACK_OUTER_RADIUS_Z*TRACK_OUTER_RADIUS_Z) <= 1.0;
-    const innerRx = TRACK_OUTER_RADIUS_X - TRACK_WIDTH;
-    const innerRz = TRACK_OUTER_RADIUS_Z - TRACK_WIDTH;
-    const inInnerHole = (x*x)/(innerRx*innerRx) + (z*z)/(innerRz*innerRz) <= 1.0;
-    return inOuter && !inInnerHole;
+    const R = TRACK_OUTER_RADIUS_X;
+    const Ri = R - TRACK_WIDTH;
+    // Check if point is in either loop's ring
+    const inLoop = (oz) => {
+      const dx = x, dz = z - oz;
+      const dist = Math.sqrt(dx * dx + dz * dz);
+      return dist <= R && dist >= Ri;
+    };
+    // Also allow the crossing bridge area
+    const inBridge = Math.abs(x) <= TRACK_WIDTH * 0.5 && Math.abs(z) <= TRACK_WIDTH * 1.1;
+    return inLoop(-LOOP_OFFSET) || inLoop(LOOP_OFFSET) || inBridge;
   }
 
   function confineToPlayableArea() {
-    // Push back from beyond the outside wall slightly, and from deep infield
     const x = carRig.position.x, z = carRig.position.z;
-    const out = (x*x)/( (TRACK_OUTER_RADIUS_X+1)*(TRACK_OUTER_RADIUS_X+1) ) + (z*z)/( (TRACK_OUTER_RADIUS_Z+1)*(TRACK_OUTER_RADIUS_Z+1) );
-    if (out > 1.0) {
-      // pull back along radial
-      const angle = Math.atan2(z, x);
-      const Rx = TRACK_OUTER_RADIUS_X - 1;
-      const Rz = TRACK_OUTER_RADIUS_Z - 1;
-      carRig.position.x = Math.cos(angle) * Rx;
-      carRig.position.z = Math.sin(angle) * Rz;
-      speed *= 0.6;
+    const R = TRACK_OUTER_RADIUS_X + 1;
+    const Ri = TRACK_OUTER_RADIUS_X - TRACK_WIDTH - 1;
+    // Figure-8 crossing zone: loops overlap by (R - LOOP_OFFSET) units on each side of z=0
+    const crossingHalf = TRACK_OUTER_RADIUS_X - LOOP_OFFSET; // = 25
+
+    if (Math.abs(z) < crossingHalf + 5) {
+      // In the crossing zone: car is legal if it's inside either loop's ring
+      const inTop = (() => { const dz = z + LOOP_OFFSET; const d = Math.sqrt(x * x + dz * dz); return d >= Ri && d <= R; })();
+      const inBot = (() => { const dz = z - LOOP_OFFSET; const d = Math.sqrt(x * x + dz * dz); return d >= Ri && d <= R; })();
+      if (!inTop && !inBot) {
+        // Off-track in crossing: push to the nearest loop's ring centre-line
+        const dTop = Math.sqrt(x * x + (z + LOOP_OFFSET) * (z + LOOP_OFFSET));
+        const dBot = Math.sqrt(x * x + (z - LOOP_OFFSET) * (z - LOOP_OFFSET));
+        const oz = dTop < dBot ? -LOOP_OFFSET : LOOP_OFFSET;
+        const dzc = z - oz;
+        const dist = Math.sqrt(x * x + dzc * dzc);
+        const angle = Math.atan2(dzc, x);
+        const target = THREE.MathUtils.clamp(dist, Ri + 1, R - 1);
+        carRig.position.x = Math.cos(angle) * target;
+        carRig.position.z = Math.sin(angle) * target + oz;
+        speed *= 0.7;
+      }
+      return;
     }
-    // Deep infield
-    const innerRx = TRACK_OUTER_RADIUS_X - TRACK_WIDTH - APRON_WIDTH - 1.0;
-    const innerRz = TRACK_OUTER_RADIUS_Z - TRACK_WIDTH - APRON_WIDTH - 1.0;
-    const inside = (x*x)/(innerRx*innerRx) + (z*z)/(innerRz*innerRz);
-    if (inside <= 1.0) {
-      // push outward
-      const angle = Math.atan2(z, x);
-      const edgeRx = innerRx + 1.0;
-      const edgeRz = innerRz + 1.0;
-      carRig.position.x = Math.cos(angle) * edgeRx;
-      carRig.position.z = Math.sin(angle) * edgeRz;
+
+    // Outside crossing zone: only test against the loop the car is currently in
+    const oz = z < 0 ? -LOOP_OFFSET : LOOP_OFFSET;
+    const dx = x, dz = z - oz;
+    const dist = Math.sqrt(dx * dx + dz * dz);
+
+    if (dist > R) {
+      const angle = Math.atan2(dz, dx);
+      carRig.position.x = Math.cos(angle) * (R - 1);
+      carRig.position.z = Math.sin(angle) * (R - 1) + oz;
+      speed *= 0.6;
+    } else if (dist < Ri && Math.abs(z) > TRACK_WIDTH) {
+      const angle = Math.atan2(dz, dx);
+      carRig.position.x = Math.cos(angle) * (Ri + 1);
+      carRig.position.z = Math.sin(angle) * (Ri + 1) + oz;
       speed *= 0.5;
     }
   }
 
-  function handleCheckpointsAndLaps() {
-    // We advance checkpoints in order when crossing the line defined by normal n at point p with a forward projection.
-    const cp = checkpoints[nextCheckpoint];
-    const rel = new THREE.Vector2(carRig.position.x - cp.p.x, carRig.position.z - cp.p.z);
-    const crossed = rel.dot(cp.n) > 0; // moved 'forward' across the line
-    if (crossed) {
-      nextCheckpoint = (nextCheckpoint + 1) % checkpoints.length;
-      // Completed full lap when we wrap from last cp to cp 0
-      if (nextCheckpoint === 0) {
-        lap += 1;
-        const now = performance.now();
-        const lapTime = now - lapStartTime;
-        lapStartTime = now;
-        if (bestLap == null || lapTime < bestLap) bestLap = lapTime;
-        flashBanner(`Lap ${lap} — ${formatMs(lapTime)}`);
-      }
+  function buildGhostCar() {
+    const group = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({ color: 0x00ffff, transparent: true, opacity: 0.55, depthWrite: false });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 3.4), mat);
+    body.position.y = 0.3;
+    group.add(body);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.5, 1.6), mat);
+    cabin.position.set(0, 0.6 + 0.25, -0.2);
+    group.add(cabin);
+    const edgeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, wireframe: true });
+    const edgeBody = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 3.4), edgeMat);
+    edgeBody.position.y = 0.3;
+    group.add(edgeBody);
+    group.visible = false;
+    return group;
+  }
+
+  function showCountdown(val) {
+    let el = document.getElementById('countdownOverlay');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'countdownOverlay';
+      Object.assign(el.style, {
+        position: 'fixed', inset: '0', display: 'flex', alignItems: 'center',
+        justifyContent: 'center', zIndex: '10100', pointerEvents: 'none',
+        willChange: 'opacity', backfaceVisibility: 'hidden', transform: 'translateZ(0)'
+      });
+      document.body.appendChild(el);
     }
+    el.innerHTML = `<span style="font-size:clamp(80px,20vw,160px); font-weight:900; font-family:system-ui;
+      color:${val === 'GO!' ? '#00ff41' : '#fff'}; text-shadow:0 0 40px ${val === 'GO!' ? '#00ff41' : '#fff'};
+      animation:cdPop 0.25s ease-out; will-change:transform,opacity;">${val}</span>`;
+    if (!document.getElementById('cdStyle')) {
+      const s = document.createElement('style');
+      s.id = 'cdStyle';
+      s.textContent = '@keyframes cdPop{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}';
+      document.head.appendChild(s);
+    }
+    el.style.display = 'flex';
+  }
+
+  function hideCountdown() {
+    const el = document.getElementById('countdownOverlay');
+    if (el) el.style.display = 'none';
+  }
+
+  function handleCheckpointsAndLaps() {
+    const cp = checkpoints[0];
+    if (!cp) return;
+    if (Math.abs(carRig.position.x - cp.p.x) > 60) { prevSide = null; return; }
+    const side = carRig.position.z > cp.p.z ? 1 : -1;
+    if (prevSide !== null && prevSide === -1 && side === 1) {
+      lap += 1;
+      const now = performance.now();
+      const lapTime = now - lapStartTime;
+      lapStartTime = now;
+      if (bestLap == null || lapTime < bestLap) {
+        bestLap = lapTime;
+        bestGhostFrames = ghostFrames.slice();
+      }
+      ghostFrames = [];
+      flashBanner(`Lap ${lap} — ${formatMs(lapTime)}`);
+    }
+    prevSide = side;
   }
 
   // ======== simple UI ========
@@ -911,48 +1051,31 @@ window.startGame = function() {
   }
 
 
-  function buildCoins(outerX, outerZ, trackWidth, count = 36) {
+  function buildCoins(_rx, _rz, _tw, count = 40) {
     const group = new THREE.Group();
-    const Rx = outerX - trackWidth * 0.75;
-    const Rz = outerZ - trackWidth * 0.75;
-    
-    for (let i = 0; i < count; i++) {
-      const t = (i / count) * Math.PI * 2;
-      const pos = getPointOnOval2D(t, Rx, Rz);
-      
-      // Simple coin with DW text
-      const coin = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.5, 1.5, 0.3, 24),
-        new THREE.MeshStandardMaterial({ color: 0xffd54f, metalness: 0.3, roughness: 0.4, emissive: 0x332200, emissiveIntensity: 0.2 })
-      );
-      coin.rotation.x = Math.PI / 2;
-      coin.position.set(pos.x, 1.8, pos.y);
-
-      coin.castShadow = true;
-      coin.userData.alive = true;
-      
-      // Add simple DW text as small boxes
-      const textMat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
-      
-      // "D" - simple box
-      const dBox = new THREE.Mesh(
-        new THREE.BoxGeometry(0.6, 0.15, 0.2),
-        textMat
-      );
-      dBox.position.set(-0.5, 0, 0.16);
-      coin.add(dBox);
-      
-      // "W" - simple box
-      const wBox = new THREE.Mesh(
-        new THREE.BoxGeometry(0.6, 0.15, 0.2),
-        textMat
-      );
-      wBox.position.set(0.5, 0, 0.16);
-
-      coin.add(wBox);
-      
-      group.add(coin);
-    }
+    const R = TRACK_OUTER_RADIUS_X - TRACK_WIDTH * 0.75;
+    const textMat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+    let ci = 0;
+    [-LOOP_OFFSET, LOOP_OFFSET].forEach(oz => {
+      for (let i = 0; i < count / 2; i++) {
+        const t = (i / (count / 2)) * Math.PI * 2;
+        const coin = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.5, 1.5, 0.3, 24),
+          new THREE.MeshStandardMaterial({ color: 0xffd54f, metalness: 0.3, roughness: 0.4, emissive: 0x332200, emissiveIntensity: 0.2 })
+        );
+        coin.rotation.x = Math.PI / 2;
+        coin.position.set(Math.cos(t) * R, 1.8, Math.sin(t) * R + oz);
+        coin.userData.alive = true;
+        coin.userData.idx = ci++;
+        const dBox = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.15, 0.2), textMat);
+        dBox.position.set(-0.5, 0, 0.16);
+        coin.add(dBox);
+        const wBox = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.15, 0.2), textMat);
+        wBox.position.set(0.5, 0, 0.16);
+        coin.add(wBox);
+        group.add(coin);
+      }
+    });
     return group;
   }
 
@@ -1022,65 +1145,4 @@ if (section && woman && tags.length) {
 
 
 
-const leftJoy = document.getElementById('leftJoy');
-const stick = leftJoy?.querySelector('.stick');
-
-window.mobileTurn = 0;
-window.mobileThrottle = 0;
-
-if (leftJoy && stick) {
-  const maxRadius = 35;
-  let activePointerId = null;
-
-  function updateStick(clientX, clientY) {
-    const rect = leftJoy.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    let dx = clientX - centerX;
-    let dy = clientY - centerY;
-
-    const dist = Math.hypot(dx, dy);
-    if (dist > maxRadius) {
-      const angle = Math.atan2(dy, dx);
-      dx = Math.cos(angle) * maxRadius;
-      dy = Math.sin(angle) * maxRadius;
-    }
-
-    stick.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-
-    // THIS is what update(dt) actually reads
-    window.mobileTurn = dx / maxRadius;
-
-    // up = forward throttle
-    window.mobileThrottle = Math.max(0, -dy / maxRadius);
-  }
-
-  function resetStick() {
-    stick.style.transform = 'translate(-50%, -50%)';
-    window.mobileTurn = 0;
-    window.mobileThrottle = 0;
-    activePointerId = null;
-  }
-
-  leftJoy.addEventListener('touchstart', (e) => {
-    e.preventDefault();
-    const t = e.changedTouches[0];
-    if (!t) return;
-    activePointerId = t.identifier;
-    updateStick(t.clientX, t.clientY);
-  }, { passive: false });
-
-  leftJoy.addEventListener('touchmove', (e) => {
-    e.preventDefault();
-    const t = Array.from(e.changedTouches).find(t => t.identifier === activePointerId);
-    if (t) updateStick(t.clientX, t.clientY);
-  }, { passive: false });
-
-  leftJoy.addEventListener('touchend', (e) => {
-    const t = Array.from(e.changedTouches).find(t => t.identifier === activePointerId);
-    if (t) resetStick();
-  }, { passive: false });
-
-  leftJoy.addEventListener('touchcancel', resetStick, { passive: false });
-}
+// Joystick binding is handled by bindMobileButtons() in index.html

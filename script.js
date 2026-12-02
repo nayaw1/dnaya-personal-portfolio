@@ -69,7 +69,15 @@ function scrollToSection(id) {
         // Fully loaded — fade out
         setTimeout(() => {
           overlay.classList.add('hidden');
-          setTimeout(() => overlay.remove(), 800);
+          setTimeout(() => {
+            overlay.remove();
+            const mobileTitle = document.querySelector('.mobileTitle');
+            if (mobileTitle) {
+              mobileTitle.style.animation = 'none';
+              mobileTitle.offsetWidth; // reflow
+              mobileTitle.style.animation = '';
+            }
+          }, 800);
         }, 400);
       }
     }
@@ -170,63 +178,6 @@ const aboutObs = new IntersectionObserver((entries) => {
 
 document.querySelectorAll("#about .card").forEach((el) => aboutObs.observe(el));
 
-
-//SCROLL FIGURE SCREEN LOGIC
-(() => {
-  const strip = document.getElementById('skill-rail-wrap') || document.querySelector('.skill-rail-wrap');
-  const walker = document.getElementById('walker');
-  if (!strip || !walker) return;
-
-  // SVG limb groups
-  const armL = walker.querySelector("#armL");
-  const armR = walker.querySelector("#armR");
-  const legL = walker.querySelector("#legL");
-  const legR = walker.querySelector("#legR");
-
-  // Keep inside the strip
-  const padding = 18;
-  let lastX = 0;
-
-  function clamp(n, min, max) {
-    return Math.max(min, Math.min(max, n));
-  }
-
-  function update() {
-    const doc = document.documentElement;
-    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-    const progress = window.scrollY / maxScroll;
-
-    const stripWidth = strip.clientWidth;
-    const walkerWidth = walker.offsetWidth;
-
-    // Move left → right across the strip
-    const minX = padding;
-    const maxX = stripWidth - padding - walkerWidth;
-    const x = clamp(minX + (maxX - minX) * progress, minX, maxX);
-
-    // Walk cycle: speed tied to scroll
-    const t = progress * 22; // more = faster steps
-    const swing = Math.sin(t * Math.PI * 2) * 18; // degrees
-    const bounce = Math.abs(Math.sin(t * Math.PI * 2)) * 6; // px
-
-    // Slight lean based on movement direction
-    const dir = x - lastX;
-    const lean = clamp(dir * 0.15, -10, 10); // degrees
-    lastX = x;
-
-    walker.style.transform = `translateX(${x}px) translateY(${0 - bounce}px) rotate(${lean}deg)`;
-
-    // Rotate limbs around approximate joints
-    if (armL) armL.setAttribute("transform", `rotate(${swing} 32 24)`);
-    if (armR) armR.setAttribute("transform", `rotate(${-swing} 32 24)`);
-    if (legL) legL.setAttribute("transform", `rotate(${-swing} 32 38)`);
-    if (legR) legR.setAttribute("transform", `rotate(${swing} 32 38)`);
-  }
-
-  update();
-  window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update);
-})();
 
 const walker = document.getElementById("walker");
 const skills = document.querySelectorAll(".skill-item");

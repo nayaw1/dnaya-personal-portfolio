@@ -131,7 +131,7 @@
       <div class="mobileHeader">
         <h1 class="mobileTitle">DNAYA <span class="wilson">WILSON</span></h1>
         <h2 class="mobileSubtitle">Creative Developer</h2>
-        <p class="mobileP">creator === <button id="mobileGameToggle">coder</button>
+        <p class="mobileP">CREATOR === <button id="mobileGameToggle">CODER</button>
         </p>
       </div>
     </section>
@@ -362,7 +362,7 @@
               <span>JavaScript</span>
               <span>Three.js</span>
               <span>CSS</span>
-              <span>Motion Design</span>
+              <span>UI/UX</span>
             </div>
             <div class="project-links">
               <a href="#" class="project-link">View</a>
@@ -378,7 +378,6 @@
             <p class="project-desc">Converted pencil sketches into digital assets using Photoshop. Created a half-illustrated, half-photographic self-portrait blending pastel textures, custom brushes, and hand-drawn art into digital interfaces.</p>
             <div class="project-tech">
               <span>Adobe Photoshop</span>
-              <span>Adobe Illustrator</span>
               <span>Mixed Media</span>
             </div>
             <div class="project-links">
@@ -556,7 +555,7 @@
         <button id="btnBoost" class="ctrlBtn" aria-label="Boost">Boost</button>
       </div>
     </div>
-    <canvas id="gameCanvas"></canvas>
+    <canvas id="gameCanvas" style="z-index: 9998;"></canvas>
   </div>
 
   <!-- SCRIPT -->
@@ -585,7 +584,10 @@
       let isTyping = false;
       let gameActive = false;
 
-      window.addEventListener('gameExited', () => { gameActive = false; });
+      window.addEventListener('gameExited', () => {
+        gameActive = false;
+        gameLayer.style.background = 'radial-gradient(1200px 800px at 50% 50%, #0b0f18 0%, #020409 60%, #000 100%)';
+      });
 
       // Create particle canvas for desktop button
       if (btn) {
@@ -674,6 +676,7 @@
         if (!gameActive) {
           gameActive = true;
           gameLayer.style.display = 'block';
+          gameLayer.style.background = 'none';
           exitBtn.style.display = 'block';
           if (window.innerWidth <= 1200) {
             document.getElementById('controls').style.display = 'block';
@@ -741,6 +744,56 @@ function bindMobileButtons() {
   mobileButtonsBound = true;
   bindHoldButton(document.getElementById('btnBoost'), (state) => { window.mobileBoostPressed = state; });
   bindHoldButton(document.getElementById('btnBrake'), (state) => { window.mobileBrakePressed = state; });
+
+  const leftJoy = document.getElementById('leftJoy');
+  const stick = leftJoy?.querySelector('.stick');
+  if (!leftJoy || !stick) return;
+
+  const maxRadius = 55;
+  let activePointerId = null;
+
+  function updateStick(clientX, clientY) {
+    const rect = leftJoy.getBoundingClientRect();
+    let dx = clientX - (rect.left + rect.width / 2);
+    let dy = clientY - (rect.top + rect.height / 2);
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxRadius) {
+      const a = Math.atan2(dy, dx);
+      dx = Math.cos(a) * maxRadius;
+      dy = Math.sin(a) * maxRadius;
+    }
+    stick.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    window.mobileTurn = dx / maxRadius;
+    window.mobileThrottle = Math.max(0, -dy / maxRadius);
+  }
+
+  function resetStick() {
+    stick.style.transform = 'translate(-50%, -50%)';
+    window.mobileTurn = 0;
+    window.mobileThrottle = 0;
+    activePointerId = null;
+  }
+
+  leftJoy.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    if (!t) return;
+    activePointerId = t.identifier;
+    updateStick(t.clientX, t.clientY);
+  }, { passive: false });
+
+  leftJoy.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    const t = Array.from(e.changedTouches).find(t => t.identifier === activePointerId);
+    if (t) updateStick(t.clientX, t.clientY);
+  }, { passive: false });
+
+  leftJoy.addEventListener('touchend', (e) => {
+    const t = Array.from(e.changedTouches).find(t => t.identifier === activePointerId);
+    if (t) resetStick();
+  }, { passive: false });
+
+  leftJoy.addEventListener('touchcancel', resetStick, { passive: false });
 }
 </script>
 

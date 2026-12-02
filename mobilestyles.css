@@ -182,41 +182,50 @@
     }
     
     .mobileSubtitle {
-        font-family: 'Inter', sans-serif;
-        font-weight: 500;
-        color: #cccccc;
-        font-size: clamp(1.rem, 3.5vw, 1.4rem);
-        text-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
-        margin: 20px 0 6px 20px;
+        font-family: 'Courier New', monospace;
+        font-weight: 400;
+        color: rgba(255, 255, 255, 0.55);
+        font-size: clamp(1rem, 3.5vw, 1.2rem);
+        margin: 12px 0 6px 20px;
         white-space: nowrap;
+        letter-spacing: 0.05em;
+        opacity: 0;
+        animation: fadeInLine 0.4s ease forwards 5.2s;
     }
 
     .mobileP {
         white-space: nowrap;
-        margin-left: 45px;
-        font-family: 'Inter', sans-serif;
-        color: #cccccc;
-        font-size: clamp(1.2rem, 3vw, 1.2rem);
+        margin-left: 20px;
+        font-family: 'Courier New', monospace;
+        color: rgba(255, 255, 255, 0.55);
+        font-size: clamp(1rem, 3vw, 1.1rem);
         font-weight: 400;
-        text-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
+        opacity: 0;
+        animation: fadeInLine 0.4s ease forwards 5.5s;
     }
     
     .mobileP button {
-        background: linear-gradient(135deg, #00ff41, #00cc33);
-        border: none;
-        color: #000000;
-        padding: 3px 10px;
-        border-radius: 4px;
-        font-family: 'Inter', sans-serif;
+        background: transparent;
+        border: 1px solid rgba(0, 255, 65, 0.5);
+        color: #00ff41;
+        padding: 2px 10px;
+        border-radius: 3px;
+        font-family: 'Courier New', monospace;
         font-size: inherit;
-        font-weight: 600;
+        font-weight: 700;
         cursor: pointer;
-        transition: all 0.3s ease;
+        transition: all 0.2s ease;
     }
     
     .mobileP button:hover {
-        transform: scale(1.05);
-        box-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+        background: rgba(0, 255, 65, 0.1);
+        border-color: #00ff41;
+        box-shadow: 0 0 12px rgba(0, 255, 65, 0.3);
+    }
+
+    @keyframes fadeInLine {
+        from { opacity: 0; transform: translateY(4px); }
+        to   { opacity: 1; transform: translateY(0); }
     }
 
     /***********************************/
