@@ -108,12 +108,13 @@
 
           <!-- arms -->
           <line class="arm-left" x1="32" y1="20" x2="22" y2="30"/>
+          <line id="forearmLeft" x1="22" y1="19" x2="22" y2="9" style="display:none"/>
           <line class="arm-right" id="arm-right" x1="32" y1="20" x2="42" y2="30"/>
           
           <!-- handbag on right arm (rounded rectangle with handle) -->
           <g id="handbag">
-            <rect x="40" y="30" width="7" height="6" rx="1.5" fill="none" stroke="white" stroke-width="2"/>
-            <path d="M 41.5 30 Q 43.5 27, 45.5 30" stroke="white" stroke-width="2" fill="none"/>
+            <path d="M 39 37 C 39 28, 45 28, 45 37" stroke="white" stroke-width="1.6" fill="none"/>
+            <path d="M 38 36 L 46 36 L 47.5 44 L 36.5 44 Z" fill="white" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
           </g>
 
           <!-- legs - will animate to step forward/back -->
@@ -931,6 +932,7 @@ function bindMobileButtons() {
       const legRight = walker.querySelector('.leg-right');
       const armLeft = walker.querySelector('.arm-left');
       const armRight = walker.querySelector('.arm-right');
+      const forearm = walker.querySelector('#forearmLeft');
       const walkerBody = walker.querySelector('#walkerBody');
       const walkerHead = walker.querySelector('#walkerHead');
       const walkerTorso = walker.querySelector('#walkerTorso');
@@ -949,6 +951,8 @@ function bindMobileButtons() {
       let facing = 1;
       let lastT = 0;
       let raf = 0;
+      let waveRaf = 0;
+      let waving = false;
       const SPEED = 380;        // px per second, constant
       const STRIDE = 0.045;     // walk-cycle radians per px
       const LANE_DY = 8;        // front lane: just below the text baseline
@@ -956,6 +960,8 @@ function bindMobileButtons() {
 
       // Walk cycle frame (legs/arms/bag/head/body bob)
       function applyWalkPose(c) {
+        if (waving) stopWave();
+        forearm.style.display = 'none';
         const legSwing = Math.sin(c) * 12;
         const legY = Math.abs(Math.sin(c)) * 2;
         const armSwing = Math.sin(c) * 6;
@@ -973,10 +979,94 @@ function bindMobileButtons() {
         armRight.setAttribute('x2', rx);
         armRight.setAttribute('y2', ry);
         handbag.style.transform = `translate(${rx - 42}px, ${ry - 30}px) rotate(${Math.sin(c) * 3}deg)`;
-        handbag.style.transformOrigin = '43.5px 30px';
+        handbag.style.transformOrigin = '42px 30px';
       }
-      function setPose() {
-        const isCreator = finished || document.documentElement.getAttribute('data-mode') === 'creator';
+      // Free (left) arm as a bent arm: shoulder (32,20) -> elbow -> hand
+      const HIP = { ex: 17, ey: 25, hx: 29, hy: 29 };
+      function setLeftArm(a) {
+        armLeft.setAttribute('x2', a.ex);
+        armLeft.setAttribute('y2', a.ey);
+        forearm.setAttribute('x1', a.ex);
+        forearm.setAttribute('y1', a.ey);
+        forearm.setAttribute('x2', a.hx);
+        forearm.setAttribute('y2', a.hy);
+        forearm.style.display = '';
+      }
+      function stopWave() {
+        if (waving) walkerBody.style.transform = 'translateY(0)';
+        waving = false;
+        if (waveRaf) cancelAnimationFrame(waveRaf);
+        waveRaf = 0;
+      }
+      // Intro: Developer Mode (data-mode "dev") hops, Creator Mode waves; both settle into hand-on-hip
+      function playIntro() {
+        const mode = document.documentElement.getAttribute('data-mode') || 'dev';
+        if (mode === 'dev') playJump(); else playWave();
+      }
+      // Two short hops with both arms raised (ta-da, purse hanging from the right hand), hold, then hand on hip
+      function playJump() {
+        const HOP = 1000, HOLD = 700;
+        const start = performance.now();
+        waving = true;
+        forearm.style.display = 'none';
+        armLeft.setAttribute('x2', 18);
+        armLeft.setAttribute('y2', 12);
+        armRight.setAttribute('x2', 46);
+        armRight.setAttribute('y2', 12);
+        handbag.style.transform = 'translate(4px, -18px) rotate(0deg)';
+        const frame = (now) => {
+          if (!waving) return;
+          const t = now - start;
+          if (t >= HOP + HOLD) {
+            waving = false; waveRaf = 0;
+            walkerBody.style.transform = 'translateY(0)';
+            armRight.setAttribute('x2', 47);
+            armRight.setAttribute('y2', 28);
+            handbag.style.transform = 'translate(5px, -2px) rotate(0deg)';
+            setLeftArm(HIP);
+            return;
+          }
+          const hop = t < HOP ? Math.abs(Math.sin((t / HOP) * Math.PI * 2)) : 0;
+          walkerBody.style.transform = `translateY(${-9 * hop}px)`;
+          waveRaf = requestAnimationFrame(frame);
+        };
+        waveRaf = requestAnimationFrame(frame);
+      }
+      // Short friendly wave (~2.5 swings), then settle into hand-on-hip and hold
+      function playWave() {
+        const RAISE = 250, WAVE = 1500, SETTLE = 300;
+        const raised = (a) => ({ ex: 20, ey: 18, hx: 20 + 11 * Math.sin(a), hy: 18 - 11 * Math.cos(a) });
+        const mix = (p, q, k) => ({
+          ex: p.ex + (q.ex - p.ex) * k, ey: p.ey + (q.ey - p.ey) * k,
+          hx: p.hx + (q.hx - p.hx) * k, hy: p.hy + (q.hy - p.hy) * k
+        });
+        const swing = (t) => raised(Math.sin((t / WAVE) * Math.PI * 5) * 0.55);
+        const start = performance.now();
+        waving = true;
+        const frame = (now) => {
+          if (!waving) return;
+          const t = now - start;
+          if (t < RAISE) {
+            setLeftArm(mix(HIP, raised(0), t / RAISE));
+          } else if (t < RAISE + WAVE) {
+            setLeftArm(swing(t - RAISE));
+          } else if (t < RAISE + WAVE + SETTLE) {
+            setLeftArm(mix(raised(0), HIP, (t - RAISE - WAVE) / SETTLE));
+          } else {
+            waving = false; waveRaf = 0;
+            setLeftArm(HIP);
+            return;
+          }
+          waveRaf = requestAnimationFrame(frame);
+        };
+        setLeftArm(HIP);
+        waveRaf = requestAnimationFrame(frame);
+      }
+      function setPose(wave) {
+        stopWave();
+        forearm.style.display = 'none';
+        // Pose 1 is independent of Developer/Creator mode; only the second pose (all links seen) differs
+        const isCreator = finished;
         legLeft.setAttribute('x2', '26');
         legLeft.setAttribute('y2', '50');
         legRight.setAttribute('x2', '38');
@@ -991,15 +1081,13 @@ function bindMobileButtons() {
           handbag.style.transform = 'translate(4px, -18px) rotate(0deg)';
           walkerHead.style.transform = 'rotate(-8deg)';
         } else {
-          // Default runway pose
-          // Simple standing pose: left arm relaxed at side, right hand holds the purse out clear of the skirt
+          // Pose 1: hand on hip (free left hand), purse held out in the right hand
           legLeft.setAttribute('x2', '27');
           legRight.setAttribute('x2', '37');
-          armLeft.setAttribute('x2', '17');
-          armLeft.setAttribute('y2', '29');
           armRight.setAttribute('x2', '47');
           armRight.setAttribute('y2', '28');
-          handbag.style.transform = 'translate(3.5px, -2px) rotate(0deg)';
+          handbag.style.transform = 'translate(5px, -2px) rotate(0deg)';
+          if (wave && !reduceMotion.matches) playIntro(); else setLeftArm(HIP);
           walkerHead.style.transform = 'rotate(0deg)';
         }
         walkerBody.style.transform = 'translateY(0)';
@@ -1011,11 +1099,26 @@ function bindMobileButtons() {
         legRight.setAttribute('x2', 36);
         legRight.setAttribute('y2', 50);
         // free (left) arm points; the figure is mirrored (see arrive) so that arm faces the link
-        armLeft.setAttribute('x2', 17);
-        armLeft.setAttribute('y2', 14);
+        stopWave();
+        forearm.style.display = 'none';
+        // aim at the link text's vertical centre (figure is mirrored: screen dx maps to -dx in the svg)
+        let ax = 17, ay = 28;
+        if (targetLink) {
+          const r = svg.getBoundingClientRect();
+          const k = r.width / 64;
+          const l = targetLink.getBoundingClientRect();
+          const dx = Math.max(4, (l.left - (r.right - 32 * k)) / k) ;
+          const dy = ((l.top + l.height / 2) - (r.top + 20 * k)) / k;
+          const ang = Math.atan2(dy, dx);
+          const len = 16;
+          ax = 32 - len * Math.cos(ang);
+          ay = 20 + len * Math.sin(ang);
+        }
+        armLeft.setAttribute('x2', ax);
+        armLeft.setAttribute('y2', ay);
         armRight.setAttribute('x2', 43.5);
         armRight.setAttribute('y2', 30);
-        handbag.style.transform = 'translate(0px, 0px) rotate(0deg)';
+        handbag.style.transform = 'translate(1.5px, 0px) rotate(0deg)';
         walkerBody.style.transform = 'translateY(0)';
         walkerHead.style.transform = 'rotate(0deg)';
       }
@@ -1049,7 +1152,7 @@ function bindMobileButtons() {
           overLink.classList.add('walker-at');
           pointPose();
         } else {
-          setPose();
+          setPose(true);
         }
       }
       function tick(t) {
@@ -1103,22 +1206,33 @@ function bindMobileButtons() {
         posed = false;
         if (!raf) raf = requestAnimationFrame(tick);
       }
-      function snapRest() {
+      function snapRest(play) {
         targetLink = null;
         clearHighlight();
         targetX = x = restX();
         y = 0; facing = 1;
         posed = true;
-        setPose();
+        if (!play && waving) { render(); return; }
+        setPose(play);
         render();
       }
-      window.restWalker = () => { if (!hovering) snapRest(); };
-      snapRest();
+      window.restWalker = () => { if (!hovering) snapRest(true); };
+      // Wave on first load: after the preloader is removed (immediately if there is none)
+      const preloader = document.getElementById('preloader');
+      snapRest(!preloader);
+      if (preloader) {
+        new MutationObserver((_, o) => {
+          if (document.getElementById('preloader')) return;
+          o.disconnect();
+          if (!hovering) snapRest(true);
+        }).observe(document.body, { childList: true });
+      }
       window.addEventListener('resize', () => { if (!hovering) snapRest(); });
       window.addEventListener('load', () => { if (!hovering) snapRest(); });
-      new MutationObserver(() => { if (!hovering && posed) setPose(); })
-        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
 
+      // Replay the intro when the mode is toggled while she is at the pose 1 spot
+      new MutationObserver(() => { if (!hovering && posed && !finished) setPose(true); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
       nav.addEventListener('mouseenter', () => { hovering = true; });
       // The link under the mouse is her target; she walks there and stops beside it
       nav.addEventListener('mouseover', (e) => {
