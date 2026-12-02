@@ -219,7 +219,7 @@ p {
   --ink: #1d1b18;
   --graphite: #57524a;
   --rule: rgba(29,27,24,0.18);
-  --accent: #b3402a;
+  --accent: #2b4570;
   /* legacy aliases used by sections restyled in the next feature */
   --bg: var(--paper);
   --text: var(--ink);
