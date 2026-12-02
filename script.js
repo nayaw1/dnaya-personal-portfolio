@@ -139,7 +139,6 @@ cards.forEach(card => {
       // Reset walker to start position
       const walker = document.getElementById('walker');
       if (walker) {
-        walker.style.left = '5%';
         const legLeft = walker.querySelector('.leg-left');
         const legRight = walker.querySelector('.leg-right');
         const armLeft = walker.querySelector('.arm-left');
@@ -155,6 +154,7 @@ cards.forEach(card => {
         handbag.style.transform = '';
         walkerBody.style.transform = '';
         walkerHead.style.transform = '';
+        if (window.restWalker) window.restWalker();
       }
     });
   }
@@ -180,33 +180,3 @@ const aboutObs = new IntersectionObserver((entries) => {
 }, { threshold: 0.2 });
 
 if (!reduceMotion) document.querySelectorAll("#about .card").forEach((el) => aboutObs.observe(el));
-
-
-const walker = document.getElementById("walker");
-const skills = document.querySelectorAll(".skill-item");
-
-let index = 0;
-
-function moveWalker(){
-
-  const skill = skills[index];
-  const rail = skill.parentElement.getBoundingClientRect();
-  const rect = skill.getBoundingClientRect();
-
-  const center = rect.left - rail.left + rect.width / 2;
-
-  walker.style.left = center - 32 + "px";
-
-  skills.forEach(s => s.classList.remove("active"));
-  skill.classList.add("active");
-
-  index++;
-
-  if(index >= skills.length){
-    index = 0;
-  }
-}
-
-moveWalker();
-
-setInterval(moveWalker,1500);

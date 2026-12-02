@@ -92,6 +92,36 @@
   <!--(desktop) NAVIGATION -->
   <nav id="desktopNav">
     <div class="logo">DW</div>
+    <!-- STICK WOMAN -->
+    <div class="walker" id="walker">
+
+      <svg viewBox="0 0 64 64" width="64" height="64" stroke="white" stroke-width="3" fill="none">
+        <g id="walkerBody">
+          <!-- head -->
+          <circle id="walkerHead" cx="32" cy="10" r="6"/>
+
+          <!-- body -->
+          <line id="walkerTorso" x1="32" y1="16" x2="32" y2="28"/>
+          
+          <!-- dress/skirt (triangle shape) -->
+          <path d="M 32 28 L 26 34 L 38 34 Z" fill="white" stroke="white" stroke-width="2"/>
+
+          <!-- arms -->
+          <line class="arm-left" x1="32" y1="20" x2="22" y2="30"/>
+          <line class="arm-right" id="arm-right" x1="32" y1="20" x2="42" y2="30"/>
+          
+          <!-- handbag on right arm (rounded rectangle with handle) -->
+          <g id="handbag">
+            <rect x="40" y="30" width="7" height="6" rx="1.5" fill="none" stroke="white" stroke-width="2"/>
+            <path d="M 41.5 30 Q 43.5 27, 45.5 30" stroke="white" stroke-width="2" fill="none"/>
+          </g>
+
+          <!-- legs - will animate to step forward/back -->
+          <line class="leg-left" x1="32" y1="34" x2="28" y2="50"/>
+          <line class="leg-right" x1="32" y1="34" x2="36" y2="50"/>
+        </g>
+      </svg>
+    </div>
     <div>
       <ul class="navLinks">
         <li><a href="#about">Who I Am</a></li>
@@ -215,37 +245,6 @@
       <span class="skill-item">Motion</span>
     </div>
 
-      <!-- STICK WOMAN -->
-      <div class="walker" id="walker" style="left: 5%;">
-
-        <svg viewBox="0 0 64 64" width="64" height="64" stroke="white" stroke-width="3" fill="none">
-          <g id="walkerBody">
-            <!-- head -->
-            <circle id="walkerHead" cx="32" cy="10" r="6"/>
-
-            <!-- body -->
-            <line id="walkerTorso" x1="32" y1="16" x2="32" y2="28"/>
-            
-            <!-- dress/skirt (triangle shape) -->
-            <path d="M 32 28 L 26 34 L 38 34 Z" fill="white" stroke="white" stroke-width="2"/>
-
-            <!-- arms -->
-            <line class="arm-left" x1="32" y1="20" x2="22" y2="30"/>
-            <line class="arm-right" id="arm-right" x1="32" y1="20" x2="42" y2="30"/>
-            
-            <!-- handbag on right arm (rounded rectangle with handle) -->
-            <g id="handbag">
-              <rect x="40" y="30" width="7" height="6" rx="1.5" fill="none" stroke="white" stroke-width="2"/>
-              <path d="M 41.5 30 Q 43.5 27, 45.5 30" stroke="white" stroke-width="2" fill="none"/>
-            </g>
-
-            <!-- legs - will animate to step forward/back -->
-            <line class="leg-left" x1="32" y1="34" x2="28" y2="50"/>
-            <line class="leg-right" x1="32" y1="34" x2="36" y2="50"/>
-          </g>
-        </svg>
-
-      </div>
 
   </div>
 
@@ -923,9 +922,11 @@ function bindMobileButtons() {
   <!-- SCRIPT #5 SKILL RAIL WALKER -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      const skillRailWrap = document.querySelector('.skill-rail-wrap');
+      const nav = document.getElementById('desktopNav');
       const walker = document.getElementById('walker');
-      const skillItems = document.querySelectorAll('.skill-item');
+      if (!nav || !walker) return;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let leaveTimeout;
       const legLeft = walker.querySelector('.leg-left');
       const legRight = walker.querySelector('.leg-right');
       const armLeft = walker.querySelector('.arm-left');
@@ -990,112 +991,98 @@ function bindMobileButtons() {
         requestAnimationFrame(animateWalk);
       }
 
-      if (skillRailWrap && walker) {
-        skillRailWrap.addEventListener('mousemove', (e) => {
-          const rect = skillRailWrap.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const percentage = (x / rect.width) * 100;
-          
-          // Calculate speed based on mouse movement
-          const now = Date.now();
-          const deltaTime = now - lastTime;
-          const deltaX = Math.abs(x - lastX);
-          const speed = deltaX / (deltaTime || 1);
-          
-          // Adjust walk speed based on mouse speed
-          walkSpeed = Math.min(0.3, 0.1 + speed * 0.5);
-          
-          // Start walking animation
-          if (deltaX > 1) {
-            if (!isMoving) {
-              isMoving = true;
-              animateWalk();
-            }
-            
-            clearTimeout(moveTimeout);
-            moveTimeout = setTimeout(() => {
-              isMoving = false;
-              // Reset to standing position
-              legLeft.setAttribute('x2', 28);
-              legLeft.setAttribute('y2', 50);
-              legRight.setAttribute('x2', 36);
-              legRight.setAttribute('y2', 50);
-              armLeft.setAttribute('x2', 22);
-              armLeft.setAttribute('y2', 30);
-              armRight.setAttribute('x2', 42);
-              armRight.setAttribute('y2', 30);
-              handbag.style.transform = 'translate(0, 0) rotate(0deg)';
-              walkerBody.style.transform = 'translateY(0)';
-              walkerHead.style.transform = 'rotate(0deg)';
-            }, 150);
-          }
-          
-          lastX = x;
-          lastTime = now;
-          walker.style.left = percentage + '%';
-
-          // Highlight skill when walker is near
-          skillItems.forEach(item => {
-            const itemRect = item.getBoundingClientRect();
-            const itemCenter = itemRect.left + itemRect.width / 2;
-            const distance = Math.abs(e.clientX - itemCenter);
-            
-            if (distance < 60) {
-              item.classList.add('active');
-            } else {
-              item.classList.remove('active');
-            }
-          });
-        });
-
-        skillRailWrap.addEventListener('mouseleave', () => {
-          walker.style.left = '95%';
-          isMoving = false;
-          
-          const isCreator = document.documentElement.getAttribute('data-mode') === 'creator';
-
-          setTimeout(() => {
-            if (isCreator) {
-              // Creator pose: both arms raised up in a "ta-da!" / presenting gesture
-              legLeft.setAttribute('x2', '26');
-              legLeft.setAttribute('y2', '50');
-              legRight.setAttribute('x2', '38');
-              legRight.setAttribute('y2', '50');
-
-              armLeft.setAttribute('x2', '18');
-              armLeft.setAttribute('y2', '12');
-
-              armRight.setAttribute('x2', '46');
-              armRight.setAttribute('y2', '12');
-
-              handbag.style.transform = 'translate(-14px, -18px) rotate(-20deg)';
-              walkerBody.style.transform = 'translateY(0)';
-              walkerHead.style.transform = 'rotate(-8deg)';
-            } else {
-              // Default runway pose
-              legLeft.setAttribute('x2', '26');
-              legLeft.setAttribute('y2', '50');
-              legRight.setAttribute('x2', '38');
-              legRight.setAttribute('y2', '50');
-
-              armLeft.setAttribute('x2', '28');
-              armLeft.setAttribute('y2', '28');
-
-              armRight.setAttribute('x2', '38');
-              armRight.setAttribute('y2', '28');
-
-              handbag.style.transform = 'translate(-4px, -2px) rotate(5deg)';
-              walkerBody.style.transform = 'translateY(0)';
-              walkerHead.style.transform = 'rotate(5deg)';
-            }
-          }, 300);
-          
-          skillItems.forEach(item => item.classList.remove('active'));
-        });
+      function setPose() {
+        const isCreator = document.documentElement.getAttribute('data-mode') === 'creator';
+        legLeft.setAttribute('x2', '26');
+        legLeft.setAttribute('y2', '50');
+        legRight.setAttribute('x2', '38');
+        legRight.setAttribute('y2', '50');
+        if (isCreator) {
+          // Creator pose: both arms raised up in a "ta-da!" / presenting gesture
+          armLeft.setAttribute('x2', '18');
+          armLeft.setAttribute('y2', '12');
+          armRight.setAttribute('x2', '46');
+          armRight.setAttribute('y2', '12');
+          handbag.style.transform = 'translate(-14px, -18px) rotate(-20deg)';
+          walkerHead.style.transform = 'rotate(-8deg)';
+        } else {
+          // Default runway pose
+          armLeft.setAttribute('x2', '28');
+          armLeft.setAttribute('y2', '28');
+          armRight.setAttribute('x2', '38');
+          armRight.setAttribute('y2', '28');
+          handbag.style.transform = 'translate(-4px, -2px) rotate(5deg)';
+          walkerHead.style.transform = 'rotate(5deg)';
+        }
+        walkerBody.style.transform = 'translateY(0)';
       }
+      // Rest spot: just left of the "Who I Am" nav link
+      function restX() {
+        const link = nav.querySelector('.navLinks a');
+        return link.getBoundingClientRect().left - nav.getBoundingClientRect().left - 32;
+      }
+      let hovering = false;
+      function restWalker() {
+        isMoving = false;
+        clearTimeout(moveTimeout);
+        walker.style.left = restX() + 'px';
+        setPose();
+      }
+      window.restWalker = restWalker;
+      restWalker();
+      window.addEventListener('resize', () => { if (!hovering) restWalker(); });
+      window.addEventListener('load', () => { if (!hovering) restWalker(); });
+      new MutationObserver(() => { if (!hovering) setPose(); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+      if (reduceMotion.matches) return;
+      nav.addEventListener('mouseenter', () => {
+        hovering = true;
+        clearTimeout(leaveTimeout);
+        walker.style.transition = 'none';
+      });
+      nav.addEventListener('mousemove', (e) => {
+        hovering = true;
+        const rect = nav.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const now = Date.now();
+        const deltaTime = now - lastTime;
+        const deltaX = Math.abs(x - lastX);
+        const speed = deltaX / (deltaTime || 1);
+        walkSpeed = Math.min(0.3, 0.1 + speed * 0.5);
+        if (deltaX > 1) {
+          if (!isMoving) {
+            isMoving = true;
+            animateWalk();
+          }
+          clearTimeout(moveTimeout);
+          moveTimeout = setTimeout(() => {
+            isMoving = false;
+            // Reset to standing position
+            legLeft.setAttribute('x2', 28);
+            legLeft.setAttribute('y2', 50);
+            legRight.setAttribute('x2', 36);
+            legRight.setAttribute('y2', 50);
+            armLeft.setAttribute('x2', 22);
+            armLeft.setAttribute('y2', 30);
+            armRight.setAttribute('x2', 42);
+            armRight.setAttribute('y2', 30);
+            handbag.style.transform = 'translate(0, 0) rotate(0deg)';
+            walkerBody.style.transform = 'translateY(0)';
+            walkerHead.style.transform = 'rotate(0deg)';
+          }, 150);
+        }
+        lastX = x;
+        lastTime = now;
+        walker.style.left = Math.max(0, Math.min(rect.width, x)) + 'px';
+      });
+      nav.addEventListener('mouseleave', () => {
+        hovering = false;
+        walker.style.transition = 'left .6s ease';
+        restWalker();
+        leaveTimeout = setTimeout(() => { walker.style.transition = 'none'; }, 700);
+      });
     });
   </script>
-
   <!-- SCRIPT #6 WALKER DIVIDERS -->
   <script>
     (function () {
