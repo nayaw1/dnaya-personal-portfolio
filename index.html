@@ -154,7 +154,7 @@
   <div id="desktopHero">
     <section id="hero">
       <div class="hero-copy">
-        <h1 class="hero-name">Dnaya Wilson, Creative Developer</h1>
+        <!-- <h1 class="hero-name">Dnaya Wilson, Creative Developer</h1> -->
         <dl class="legend">
           <div class="legend-row">
             <dt><span class="swatch swatch-ink" aria-hidden="true"></span>CODER</dt>
@@ -992,12 +992,15 @@ function bindMobileButtons() {
           walkerHead.style.transform = 'rotate(-8deg)';
         } else {
           // Default runway pose
-          armLeft.setAttribute('x2', '28');
-          armLeft.setAttribute('y2', '28');
-          armRight.setAttribute('x2', '38');
+          // Simple standing pose: left arm relaxed at side, right hand holds the purse out clear of the skirt
+          legLeft.setAttribute('x2', '27');
+          legRight.setAttribute('x2', '37');
+          armLeft.setAttribute('x2', '17');
+          armLeft.setAttribute('y2', '29');
+          armRight.setAttribute('x2', '47');
           armRight.setAttribute('y2', '28');
-          handbag.style.transform = 'translate(-4px, -2px) rotate(5deg)';
-          walkerHead.style.transform = 'rotate(5deg)';
+          handbag.style.transform = 'translate(3.5px, -2px) rotate(0deg)';
+          walkerHead.style.transform = 'rotate(0deg)';
         }
         walkerBody.style.transform = 'translateY(0)';
       }
@@ -1007,11 +1010,12 @@ function bindMobileButtons() {
         legLeft.setAttribute('y2', 50);
         legRight.setAttribute('x2', 36);
         legRight.setAttribute('y2', 50);
-        armLeft.setAttribute('x2', 22);
-        armLeft.setAttribute('y2', 30);
-        armRight.setAttribute('x2', 47);
-        armRight.setAttribute('y2', 14);
-        handbag.style.transform = 'translate(5px, -16px)';
+        // free (left) arm points; the figure is mirrored (see arrive) so that arm faces the link
+        armLeft.setAttribute('x2', 17);
+        armLeft.setAttribute('y2', 14);
+        armRight.setAttribute('x2', 43.5);
+        armRight.setAttribute('y2', 30);
+        handbag.style.transform = 'translate(0px, 0px) rotate(0deg)';
         walkerBody.style.transform = 'translateY(0)';
         walkerHead.style.transform = 'rotate(0deg)';
       }
@@ -1037,7 +1041,7 @@ function bindMobileButtons() {
       }
       function arrive() {
         posed = true;
-        facing = 1;
+        facing = (targetLink && hovering) ? -1 : 1;
         render();
         if (targetLink && hovering) {
           clearHighlight();
