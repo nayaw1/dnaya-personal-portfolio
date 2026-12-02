@@ -992,7 +992,7 @@ function bindMobileButtons() {
       }
 
       function setPose() {
-        const isCreator = document.documentElement.getAttribute('data-mode') === 'creator';
+        const isCreator = finished || document.documentElement.getAttribute('data-mode') === 'creator';
         legLeft.setAttribute('x2', '26');
         legLeft.setAttribute('y2', '50');
         legRight.setAttribute('x2', '38');
@@ -1016,10 +1016,15 @@ function bindMobileButtons() {
         }
         walkerBody.style.transform = 'translateY(0)';
       }
-      // Rest spot: just left of the "Who I Am" nav link
+      // Rest spot: left of "Who I Am"; once all three links were hovered, right of "What's Next"
+      const links = Array.from(nav.querySelectorAll('.navLinks a'));
+      const seen = new Set();
+      let finished = false;
+      let overLink = null;
       function restX() {
-        const link = nav.querySelector('.navLinks a');
-        return link.getBoundingClientRect().left - nav.getBoundingClientRect().left - 32;
+        const navLeft = nav.getBoundingClientRect().left;
+        if (finished) return links[links.length - 1].getBoundingClientRect().right - navLeft + 32;
+        return links[0].getBoundingClientRect().left - navLeft - 32;
       }
       let hovering = false;
       function restWalker() {
@@ -1034,6 +1039,28 @@ function bindMobileButtons() {
       window.addEventListener('load', () => { if (!hovering) restWalker(); });
       new MutationObserver(() => { if (!hovering) setPose(); })
         .observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+      // Track which links were hovered and highlight the one she is at
+      nav.addEventListener('mouseover', (e) => {
+        const a = e.target.closest('.navLinks a');
+        if (overLink && overLink !== a) overLink.classList.remove('walker-at');
+        overLink = a;
+        if (a) {
+          a.classList.add('walker-at');
+          seen.add(a);
+          if (seen.size === links.length) finished = true;
+        }
+      });
+      // Point at the link she is standing at (arm out toward it, bag follows)
+      function pointAtLink() {
+        armRight.setAttribute('x2', '47');
+        armRight.setAttribute('y2', '14');
+        handbag.style.transform = 'translate(5px, -16px)';
+      }
+      nav.addEventListener('mouseleave', () => {
+        if (overLink) overLink.classList.remove('walker-at');
+        overLink = null;
+        if (reduceMotion.matches) { hovering = false; restWalker(); }
+      });
       if (reduceMotion.matches) return;
       nav.addEventListener('mouseenter', () => {
         hovering = true;
@@ -1069,6 +1096,7 @@ function bindMobileButtons() {
             handbag.style.transform = 'translate(0, 0) rotate(0deg)';
             walkerBody.style.transform = 'translateY(0)';
             walkerHead.style.transform = 'rotate(0deg)';
+            if (overLink) pointAtLink();
           }, 150);
         }
         lastX = x;

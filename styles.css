@@ -504,6 +504,11 @@ button:focus-visible {
   width: 44px;
   height: 44px;
 }
+#desktopNav .navLinks a.walker-at {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 @media (min-width: 1201px) {
   .skill-rail-wrap {
     display: none;
