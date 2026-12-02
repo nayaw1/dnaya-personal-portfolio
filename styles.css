@@ -362,7 +362,18 @@ button:focus-visible {
   left: -82.5%;
   top: -126.2%;
   max-width: none;
-  filter: grayscale(1) contrast(1.25) brightness(1.15);
+  filter: contrast(1.35) brightness(1.1) url(#pencilTone);
+  mix-blend-mode: multiply;
+}
+/* graphite hatching laid over the fallback so the whole face reads as drawn */
+.sketch-stage:not(.is-webgl)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(45deg, rgba(29,27,24,.22) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(-45deg, rgba(29,27,24,.12) 0 1px, transparent 1px 7px);
   mix-blend-mode: multiply;
 }
 .sketch-stage canvas {
@@ -858,7 +869,14 @@ button:focus-visible {
 }
 .plate-figure img[data-placeholder] { object-position: center; }
 /* Digital Illustration plate: crop to the face where object-view-box is supported */
-.plate-figure img[src$="DnayaInPastel.png"] { object-view-box: inset(40% 22% 22% 11%); }
+.plate-figure img[src$="DnayaInPastel.png"] {
+  object-view-box: inset(41.25% 39.2% 26.1% 27.5%);
+  object-fit: contain;
+  filter: contrast(1.35) brightness(1.1) url(#pencilTone);
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse 21% 46% at 53% 52%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 21% 46% at 53% 52%, #000 72%, transparent 100%);
+}
 .plate-figure figcaption {
   margin-top: 8px;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
