@@ -1003,7 +1003,8 @@ function bindMobileButtons() {
           armLeft.setAttribute('y2', '12');
           armRight.setAttribute('x2', '46');
           armRight.setAttribute('y2', '12');
-          handbag.style.transform = 'translate(-14px, -18px) rotate(-20deg)';
+          // purse hangs from the raised right hand (hand at 46,12; bag rest origin 42,30)
+          handbag.style.transform = 'translate(4px, -18px) rotate(0deg)';
           walkerHead.style.transform = 'rotate(-8deg)';
         } else {
           // Default runway pose
@@ -1101,11 +1102,25 @@ function bindMobileButtons() {
         }
         lastX = x;
         lastTime = now;
-        walker.style.left = Math.max(0, Math.min(rect.width, x)) + 'px';
+        // Keep her out of the link text: if the mouse is over a link, stand in the gap beside it
+        let wx = Math.max(0, Math.min(rect.width, x));
+        const half = 18, pad = 6;
+        let side = 0;
+        for (const l of links) {
+          const r = l.getBoundingClientRect();
+          const L = r.left - rect.left - pad, R = r.right - rect.left + pad;
+          if (wx > L - half && wx < R + half) {
+            if (wx - L < R - wx) { wx = L - half; side = 1; } else { wx = R + half; side = -1; }
+            break;
+          }
+        }
+        walker.style.left = wx + 'px';
+        walker.querySelector('svg').style.transform = side === -1 ? 'scaleX(-1)' : '';
       });
       nav.addEventListener('mouseleave', () => {
         hovering = false;
         walker.style.transition = 'left .6s ease';
+        walker.querySelector('svg').style.transform = '';
         restWalker();
         leaveTimeout = setTimeout(() => { walker.style.transition = 'none'; }, 700);
       });
