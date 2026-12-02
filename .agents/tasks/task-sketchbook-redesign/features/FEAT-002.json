@@ -2,10 +2,10 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Inner pages and evidence. Restyle Who I Am, What I Build (plates with placeholders), What's Next, contact dialog, footer; scroll-reveal reduced-motion tweak; capture screenshots; write summary. Depends on FEAT-001 tokens.",
-  "status": "pending",
+  "status": "completed",
   "steps": [
     "Read /Users/dnayawilson/Documents/GitHub/dnaya-personal-portfolio/.agents/tasks/sketchbook-redesign/plan.md sections Who I Am, What I Build, What's Next.",
-    "Who I Am (#about, index.html ~215-323; styles.css .section-title, .resume-*, .skills-grid, .skill-tags): folio '02 / who i am', Fraunces italic ink title, hairline timeline, skills as plain inline text separated by '\u00b7' (keep <span>s), mono tagline for DESIGN. DEVELOP. DELIVER. Keep all copy.",
+    "Who I Am (#about, index.html ~215-323; styles.css .section-title, .resume-*, .skills-grid, .skill-tags): folio '02 / who i am', Fraunces italic ink title, hairline timeline, skills as plain inline text separated by '·' (keep <span>s), mono tagline for DESIGN. DEVELOP. DELIVER. Keep all copy.",
     "What I Build (#deployments ~348-427; .projects-grid, .project-*): turn 4 cards into 4 alternating plates (figure + text). Create assets/placeholders/plate-placeholder.svg (pencil-hatch box labelled 'PLACEHOLDER: replace with project art'). Digital Illustration plate uses /assets/DnayaInPastel.png; the other three use the placeholder with data-placeholder=replace-me and an HTML comment naming what to swap. Tech list as mono line 'A / B / C'. Links as underlined text; keep hrefs and the PLAY GAME onclick exactly.",
     "What's Next (#contact ~452-490; .contact-*, .cta-button): remove box/gradient/glow, large Fraunces italic heading, LinkedIn/GitHub text links with ink icons (same hrefs), #openContact outlined button inverting on hover. Restyle #contactDialog form (inputs, buttons) in paper/ink; leave Formspree script untouched. Footer: mono, hairline rule, unchanged copy.",
     "script.js: in the .t-card and '#about .card' reveal blocks, if matchMedia('(prefers-reduced-motion: reduce)').matches skip hiding (show final state). Minimal change.",
@@ -28,5 +28,5 @@
     "`git status --short` clean except .vscode/settings.json; `git log --oneline` shows the logical commits."
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Inner pages done in commit 'feat: sketchbook inner pages'. Mobile overrides for inner pages are appended at the end of styles.css (@media max-width:1200px), not in mobilestyles.css, because styles.css loads after it. Removed a legacy duplicate '.section-title{display:flex}' and white 'h2' rule (~styles.css 990) that overrode the new title layout. Legacy aliases (--bg,--text,--muted,--line) still exist and are still referenced by unused legacy rules (.card,.t-card,.pill,.timeline,.about-strip); harmless, could be pruned later. Plates: article.plate > figure.plate-figure + .plate-text; placeholders = img[data-placeholder=replace-me] on plates 01,03,04. Digital Illustration crop uses object-view-box (Chromium only). Verified: 390px scrollWidth==clientWidth; dialog opens from #openContact, Cancel closes (Esc is native dialog behaviour, not synthetically testable); hrefs unchanged; no Uncaught errors. Screenshot quirks: headless screenshots of scrolled pages came out blank, so section shots used body translateY in a temp copy; temp files deleted. read_file caches by path, so copy re-captured PNGs to a new path before viewing. GitHub link icon is pre-existing GitLab-like glyph (noted in summary). Summary at .agents/tasks/sketchbook-redesign/summary.md."
 }
