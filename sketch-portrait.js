@@ -1,5 +1,7 @@
-// Sketch portrait: renders the hero photo as a graphite crosshatch sketch on a
-// displaced plane (real depth, pointer tilt, idle sway). The <img> inside each
+// Sketch portrait: renders the hero photo as a soft graphite crosshatch sketch.
+// Developer Mode (html[data-mode="creator"]) shows it as a displaced plane with
+// real depth, pointer tilt and idle sway (3D); Creator Mode flattens it to a
+// still 2D drawing (uDepth tweens 1 -> 0). The <img> inside each
 // .sketch-portrait figure is the fallback and stays in place on any failure.
 import * as THREE from 'three';
 
@@ -16,12 +18,14 @@ const VERT = /* glsl */ `
 uniform sampler2D uMap;
 uniform vec2 uUvMin;
 uniform vec2 uUvMax;
+uniform float uDepth;
 varying vec2 vUv;
 varying vec2 vSt;
 varying float vH;
 varying vec3 vPos;
 float lumAt(vec2 uv) {
-  return dot(texture2D(uMap, uv).rgb, vec3(0.299, 0.587, 0.114));
+  // heavy mip bias averages out the stipple so it cannot pit the surface
+  return dot(textureLod(uMap, uv, 3.0).rgb, vec3(0.299, 0.587, 0.114));
 }
 void main() {
   vSt = uv;
@@ -31,10 +35,10 @@ void main() {
            + lumAt(vUv + vec2(0., o)) + lumAt(vUv - vec2(0., o))) / 6.0;
   vec2 d = (uv - vec2(0.55, 0.465)) / vec2(0.36, 0.45);
   float dome = sqrt(max(0.0, 1.0 - dot(d, d)));
-  float h = dome * 0.2 + l * 0.05;
+  float h = (dome * 0.2 + l * 0.03) * uDepth;
   vH = h;
   vec3 p = position;
-  p.z += h - 0.1;
+  p.z += h - 0.1 * uDepth;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vPos = mv.xyz;
   gl_Position = projectionMatrix * mv;
@@ -45,6 +49,7 @@ const FRAG = /* glsl */ `
 precision highp float;
 uniform sampler2D uMap;
 uniform float uFreq;
+uniform float uDepth;
 varying vec2 vUv;
 varying vec2 vSt;
 varying float vH;
@@ -71,17 +76,18 @@ void main() {
   vec3 n = normalize(cross(dFdx(vPos), dFdy(vPos)));
   float lam = clamp(dot(n, normalize(vec3(-0.4, 0.5, 0.8))), 0.0, 1.0);
 
-  float ink = 1.0 - smoothstep(0.1, 0.62, lum);
-  ink = clamp(ink * 0.95 + (0.55 - lam) * 0.35, 0.0, 1.0);
+  // Tone from a heavily blurred sample: the stippled half becomes an even wash
+  // instead of mottled noise. Gentle curve keeps eyes and mouth soft.
+  float tone = dot(texture2D(uMap, vUv, 2.8).rgb, vec3(0.299, 0.587, 0.114));
+  float ink = 1.0 - smoothstep(0.15, 0.85, tone);
+  ink = clamp(ink * 0.72 + (0.55 - lam) * 0.2 * uDepth, 0.0, 0.72);
 
   vec2 p = vSt * vec2(1.0, ${ASPECT.toFixed(4)}) * uFreq;
-  float h1 = stripe(p.x + p.y, ink, 0.55);
-  float h2 = stripe(p.x - p.y, ink - 0.35, 0.9) * step(0.35, ink);
-  float h3 = stripe(p.y * 1.4, ink - 0.65, 1.2) * step(0.65, ink);
-  float lines = max(h1, max(h2, h3));
-
-  float a = clamp(ink * 0.22 + lines * 0.78, 0.0, 1.0) * subject;
-  vec3 graphite = vec3(0.11, 0.105, 0.095);
+  float h1 = stripe(p.x + p.y, ink, 0.5);
+  float h2 = stripe(p.x - p.y, ink - 0.3, 0.8) * smoothstep(0.3, 0.4, ink);
+  float lines = max(h1, h2);
+  float a = clamp(ink * 0.12 + lines * 0.68, 0.0, 0.8) * subject;
+  vec3 graphite = vec3(0.15, 0.14, 0.13);
   gl_FragColor = vec4(graphite, a);
 }
 `;
@@ -101,6 +107,10 @@ function loadTexture() {
   return texturePromise;
 }
 
+// Developer Mode is html[data-mode="creator"]; it gets the 3D portrait.
+function modeDepth() {
+  return document.documentElement.getAttribute('data-mode') === 'creator' ? 1 : 0;
+}
 function gameActive() {
   const g = document.getElementById('gameLayer');
   return !!g && g.style.display !== '' && g.style.display !== 'none';
@@ -113,6 +123,7 @@ class SketchPortrait {
     this.visible = true;
     this.running = false;
     this.yaw = 0; this.pitch = 0; this.ty = 0; this.tp = 0;
+    this.depth = modeDepth(); this.depthTarget = this.depth; this.dirty = true;
     this.start = performance.now();
     this.ro = new ResizeObserver(() => this.onResize());
     this.ro.observe(stage);
@@ -149,6 +160,7 @@ class SketchPortrait {
         uUvMin: { value: UV_MIN },
         uUvMax: { value: UV_MAX },
         uFreq: { value: w / 5.4 },
+        uDepth: { value: this.depth },
       },
     });
     this.mesh = new THREE.Mesh(geo, this.mat);
@@ -160,9 +172,9 @@ class SketchPortrait {
     this.stage.appendChild(renderer.domElement);
     this.stage.classList.add('is-webgl');
 
+    new MutationObserver(() => this.setMode()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
     if (reduceMotion) {
-      this.mesh.rotation.y = THREE.MathUtils.degToRad(4);
-      this.renderOnce();
+      this.applyStill();
       return;
     }
     if (!lite) {
@@ -178,6 +190,20 @@ class SketchPortrait {
     this.kick();
   }
 
+  applyStill() {
+    this.depth = this.depthTarget;
+    this.mat.uniforms.uDepth.value = this.depth;
+    this.mesh.rotation.y = THREE.MathUtils.degToRad(4) * this.depth;
+    this.mesh.rotation.x = 0;
+    this.renderOnce();
+  }
+  setMode() {
+    this.depthTarget = modeDepth();
+    if (!this.renderer) return;
+    if (reduceMotion) { this.applyStill(); return; }
+    this.dirty = true;
+    this.kick();
+  }
   resize() {
     const w = this.stage.clientWidth;
     const h = this.stage.clientHeight;
@@ -197,11 +223,16 @@ class SketchPortrait {
   tick() {
     if (!this.running) return;
     const t = (performance.now() - this.start) / 1000;
+    this.depth += (this.depthTarget - this.depth) * 0.08;
+    if (Math.abs(this.depthTarget - this.depth) < 0.003) this.depth = this.depthTarget;
+    if (this.depth === 0 && !this.dirty) { requestAnimationFrame(() => this.tick()); return; }
+    this.dirty = this.depth !== 0;
     const sway = Math.sin((t / 12) * Math.PI * 2) * THREE.MathUtils.degToRad(lite ? 3 : 4);
     this.yaw += (this.ty - this.yaw) * 0.06;
     this.pitch += (this.tp - this.pitch) * 0.06;
-    this.mesh.rotation.y = this.yaw + sway;
-    this.mesh.rotation.x = this.pitch;
+    this.mat.uniforms.uDepth.value = this.depth;
+    this.mesh.rotation.y = (this.yaw + sway) * this.depth;
+    this.mesh.rotation.x = this.pitch * this.depth;
     this.renderOnce();
     requestAnimationFrame(() => this.tick());
   }

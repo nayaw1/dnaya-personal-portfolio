@@ -71,6 +71,15 @@
         <feFuncB type="discrete" tableValues="0.1 0.1 0.38 0.38 0.68 0.68 0.95 1"/>
       </feComponentTransfer>
     </filter>
+    <filter id="pencilSoft" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="4"/>
+      <feColorMatrix type="matrix" values="0.33 0.59 0.11 0 0  0.33 0.59 0.11 0 0  0.33 0.59 0.11 0 0  0 0 0 1 0"/>
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="0.5" intercept="0.5"/>
+        <feFuncG type="linear" slope="0.5" intercept="0.5"/>
+        <feFuncB type="linear" slope="0.5" intercept="0.5"/>
+      </feComponentTransfer>
+    </filter>
   </svg>
   <!-- LOADING SCREEN -->
   <div id="preloader" aria-live="polite">
@@ -172,11 +181,14 @@
           <div class="sketch-stage">
             <img src="/assets/DnayaInPastel.png" alt="Self-portrait, half photograph and half stippled drawing" width="1200" height="1600" decoding="async">
           </div>
-          <figcaption>fig. 1, self-portrait</figcaption>
+          <figcaption class="sketch-note">
+            <span class="note-fig">Fig. 1</span>
+            <span class="note-title">Self portrait</span>
+            <p class="signature">Dnaya Wilson
+              <svg viewBox="0 0 220 18" preserveAspectRatio="none" focusable="false" aria-hidden="true"><path d="M3 11 C 40 2, 80 15, 120 8 S 190 4, 217 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+            </p>
+          </figcaption>
         </figure>
-        <p class="signature" aria-hidden="true">Dnaya Wilson
-          <svg viewBox="0 0 220 18" preserveAspectRatio="none" focusable="false"><path d="M3 11 C 40 2, 80 15, 120 8 S 190 4, 217 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-        </p>
       </div>
     </section>
   </div>
@@ -190,7 +202,13 @@
           <div class="sketch-stage">
             <img src="/assets/DnayaInPastel.png" alt="Self-portrait, half photograph and half stippled drawing" width="1200" height="1600" decoding="async">
           </div>
-          <figcaption>fig. 1, self-portrait</figcaption>
+          <figcaption class="sketch-note">
+            <span class="note-fig">Fig. 1</span>
+            <span class="note-title">Self portrait</span>
+            <p class="signature">Dnaya Wilson
+              <svg viewBox="0 0 220 18" preserveAspectRatio="none" focusable="false" aria-hidden="true"><path d="M3 11 C 40 2, 80 15, 120 8 S 190 4, 217 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+            </p>
+          </figcaption>
         </figure>
         <dl class="legend">
           <div class="legend-row">
@@ -202,9 +220,6 @@
             <dd class="mobileP">designs that captivate.</dd>
           </div>
         </dl>
-        <p class="signature" aria-hidden="true">Dnaya Wilson
-          <svg viewBox="0 0 220 18" preserveAspectRatio="none" focusable="false"><path d="M3 11 C 40 2, 80 15, 120 8 S 190 4, 217 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-        </p>
       </div>
     </section>
   </div>

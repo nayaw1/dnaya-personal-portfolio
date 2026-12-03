@@ -268,9 +268,11 @@ button:focus-visible {
 }
 #hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 4rem;
+  /* sketchbook page: margin note | centered portrait | margin note + caption */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 460px) minmax(0, 1fr);
+  grid-template-rows: 1fr 1fr;
+  column-gap: 1.5rem;
+  row-gap: 0;
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
@@ -340,26 +342,26 @@ button:focus-visible {
 }
 .heroP button:hover { text-decoration-style: wavy; }
 .heroP button .cursor { font-style: normal; }
-.hero-art {
-  position: relative;
-  display: flex;
-  justify-content: center;
-}
-/* sketch portrait: stage is cropped to the face; img is the fallback */
+.hero-art { display: contents; }
 .sketch-portrait {
   position: relative;
-  width: min(100%, 460px);
+  display: contents;
   margin: 0;
-  transform: perspective(900px) rotateY(-5deg) rotateX(2deg);
-  transform-origin: center;
 }
+/* sketch portrait: stage is cropped to the face; img is the fallback */
 .sketch-stage {
   position: relative;
+  grid-column: 2;
+  grid-row: 1 / span 2;
   width: 100%;
   aspect-ratio: 400 / 523;
   overflow: hidden;
   -webkit-mask-image: radial-gradient(ellipse 36% 46% at 55% 52%, #000 72%, transparent 100%);
   mask-image: radial-gradient(ellipse 36% 46% at 55% 52%, #000 72%, transparent 100%);
+}
+/* no-WebGL Developer Mode: the 2D drawing gets a slight page tilt instead of depth */
+html[data-mode="creator"] .sketch-stage:not(.is-webgl) {
+  transform: perspective(900px) rotateY(-5deg) rotateX(2deg);
 }
 .sketch-stage img {
   position: absolute;
@@ -368,18 +370,16 @@ button:focus-visible {
   left: -82.5%;
   top: -126.2%;
   max-width: none;
-  filter: contrast(1.35) brightness(1.1) url(#pencilTone);
+  filter: url(#pencilSoft);
   mix-blend-mode: multiply;
 }
-/* graphite hatching laid over the fallback so the whole face reads as drawn */
+/* light, even hatching laid over the fallback so the whole face reads as drawn */
 .sketch-stage:not(.is-webgl)::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    repeating-linear-gradient(45deg, rgba(29,27,24,.22) 0 1px, transparent 1px 5px),
-    repeating-linear-gradient(-45deg, rgba(29,27,24,.12) 0 1px, transparent 1px 7px);
+  background: repeating-linear-gradient(45deg, rgba(29,27,24,.16) 0 1px, transparent 1px 5px);
   mix-blend-mode: multiply;
 }
 .sketch-stage canvas {
@@ -394,30 +394,81 @@ button:focus-visible {
   mask-image: none;
 }
 .sketch-stage.is-webgl img { display: none; }
-.sketch-portrait figcaption {
-  margin-top: .5rem;
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: .75rem;
-  letter-spacing: .06em;
+/* caption: a handwritten sketchbook entry */
+.sketch-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .15rem;
   color: var(--graphite);
 }
+.note-fig {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: .8rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--graphite);
+}
+.note-title {
+  font-family: "Fraunces", Georgia, serif;
+  font-style: italic;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
 .signature {
-  position: absolute;
-  right: 0;
-  bottom: 1.5rem;
-  margin: 0;
+  margin: .5rem 0 0;
   font-family: "Caveat", cursive;
   font-weight: 600;
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
   line-height: 1;
   color: var(--accent);
-  transform: rotate(-4deg);
+  transform: rotate(-3deg);
+  transform-origin: left center;
 }
 .signature svg {
   display: block;
   width: 100%;
   height: .4em;
   margin-top: .1em;
+}
+/* desktop: legend rows become margin notes with leader lines to each half of the portrait */
+#hero .hero-copy,
+#hero .legend { display: contents; }
+#hero .legend-row {
+  position: relative;
+  grid-row: 1;
+  align-self: end;
+  gap: .35rem;
+  border-top: 0;
+  padding: 0 0 2.5rem;
+}
+#hero .legend-row:first-child { grid-column: 1; text-align: right; }
+#hero .legend-row:last-child { grid-column: 3; text-align: left; }
+#hero .legend-row:first-child dt { justify-content: flex-end; }
+#hero .legend dd {
+  padding-left: 0;
+  font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+}
+#hero .legend-row::after {
+  content: "";
+  position: absolute;
+  bottom: 1.25rem;
+  width: 5.5rem;
+  height: 0;
+  border-top: 1.5px solid var(--accent);
+  opacity: .8;
+}
+#hero .legend-row:first-child::after { right: -8.25rem; width: 6.5rem; }
+#hero .legend-row:last-child::after { left: -6.75rem; }
+#hero .sketch-note {
+  grid-column: 3;
+  grid-row: 2;
+  align-self: end;
+  padding-bottom: 3rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sketch-stage img { transition: opacity .4s ease; }
 }
 /************* STICK WOMAN STYLES *************/
 /* Skill Rail Container */
