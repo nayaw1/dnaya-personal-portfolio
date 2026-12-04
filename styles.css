@@ -124,15 +124,21 @@ a:hover {
   text-underline-offset: .4rem;
 }
 .logo {
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "DwInk", "Caveat", cursive;
   font-style: italic;
   font-size: 1.9rem;
-  color: var(--ink);
+  color: #b3402a;
   position: absolute;
   left: 2rem;
 }
-.logo:hover {
-  cursor: default;
+.logo a,
+.logo a:visited,
+.logo a:hover,
+.logo a:focus-visible {
+  color: var(--accent);
+}
+.logo a:hover {
+  text-decoration: none;
 }
 /* = Mode Toggle Button = */
 .mode-toggle {

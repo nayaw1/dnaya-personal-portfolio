@@ -3,13 +3,17 @@
     font-family: 'Fraunces', Georgia, serif;
     font-style: italic;
     font-size: 1.9rem;
-    color: var(--ink);
+    color: var(--accent);
   }
-  
-  .mobileLogo:hover {
-    cursor: default;
+  .mobileLogo a,
+  .mobileLogo a:visited,
+  .mobileLogo a:hover,
+  .mobileLogo a:focus-visible {
+    color: var(--accent);
   }
-  
+  .mobileLogo a:hover {
+    text-decoration: none;
+  }
 #hamburgerNav {
     display: none;
     background-color: var(--paper);
