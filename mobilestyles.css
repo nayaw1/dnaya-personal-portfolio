@@ -187,8 +187,16 @@
     #mobileHero .hero-portrait {
         grid-column: auto;
         grid-row: auto;
-        width: min(100%, 280px);
-        margin: 0 auto;
+        /* PastelMe2.png (1366x768): her face's left edge is at x=666, face spans y~143-615.
+           Crop to x 666-906, y 130-630 so the face's left edge is the viewport's left edge. */
+        width: 100vw;
+        aspect-ratio: 240 / 500;
+        margin: 0;
+    }
+    #mobileHero .hero-portrait img {
+        width: 569.1667%;
+        left: -277.5%;
+        top: -26%;
     }
     #mobileHero .sketch-note {
         margin: .75rem 0 0 .5rem;
