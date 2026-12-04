@@ -1040,10 +1040,10 @@ function bindMobileButtons() {
         if (waveRaf) cancelAnimationFrame(waveRaf);
         waveRaf = 0;
       }
-      // Intro: Developer Mode (data-mode "dev") hops, Creator Mode waves; both settle into hand-on-hip
+      // Intro: Developer Mode (data-mode "creator", button reads "Creator Mode") hops, Creator Mode (data-mode "dev", the default) waves; both settle into hand-on-hip
       function playIntro() {
         const mode = document.documentElement.getAttribute('data-mode') || 'dev';
-        if (mode === 'dev') playJump(); else playWave();
+        if (mode === 'creator') playJump(); else playWave();
       }
       // Two short hops with both arms raised (ta-da, purse hanging from the right hand), hold, then hand on hip
       function playJump() {
