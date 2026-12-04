@@ -229,6 +229,7 @@ p {
   --shadow: none;
   --radius: 0;
   --walker-gap: 28px;
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 html,
 body {
@@ -394,9 +395,10 @@ html[data-mode="creator"] .sketch-stage:not(.is-webgl) {
   mask-image: none;
 }
 .sketch-stage.is-webgl img { display: none; }
-/* Creator Mode (data-mode "dev"): her original artwork, untouched, taped in as a print.
-   The PNG has a navy band baked in (transparent above and below), so the frame crops
-   to the band with object-fit and centers on the face. The file itself is not edited. */
+/* Creator Mode (data-mode "dev"): her original artwork, drawn straight onto the page.
+   The PNG files are untouched. Both have a dark field baked in, so the dark is not blended
+   away: a rough-edged, feathered mask (mask only, no pixel change) lets that field dissolve
+   into the paper like an ink wash, and a faint paper grain sits over it. */
 .original-print {
   position: relative;
   grid-column: 2;
@@ -404,37 +406,39 @@ html[data-mode="creator"] .sketch-stage:not(.is-webgl) {
   align-self: center;
   width: 100%;
   aspect-ratio: 1 / 1;
-  background: #0c1220;
-  box-shadow: 0 1px 2px rgba(29,27,24,.3), 0 10px 22px -8px rgba(29,27,24,.4);
-  transform: rotate(-1deg);
+  -webkit-mask-image: var(--wash-edge), linear-gradient(to bottom, #000 89%, transparent 96%);
+  mask-image: var(--wash-edge), linear-gradient(to bottom, #000 89%, transparent 96%);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  --wash-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50' cy='55' r='47' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='.86' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cfilter id='r' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.06' numOctaves='4' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='13'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23g)' filter='url(%23r)'/%3E%3C/svg%3E");
 }
-.original-print::before,
-.original-print::after {
-  content: "";
-  position: absolute;
-  top: -.8rem;
-  width: 4.5rem;
-  height: 1.5rem;
-  background: rgba(226,214,176,.75);
-  box-shadow: 0 1px 2px rgba(29,27,24,.18);
-  z-index: 1;
-}
-.original-print::before { left: -1.4rem; transform: rotate(-35deg); }
-.original-print::after { right: -1.4rem; transform: rotate(35deg); }
 .print-crop {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
+/* paper grain over the artwork (drawn-on-paper feel) */
+.print-crop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--paper-grain);
+  background-size: 240px 240px;
+  opacity: .12;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
 .original-print img {
-  /* shows a 640x640 window of the 1200x1600 PNG (x 210-850, y 543-1183), all inside the navy band */
+  /* desktop: 680x680 window of the 1200x1600 PNG (x 190-870, y 520-1200) centred on the face */
   position: absolute;
   display: block;
-  width: 187.5%;
+  width: 176.5%;
   height: auto;
   max-width: none;
-  left: -32.8%;
-  top: -84.8%;
+  left: -27.9%;
+  top: -76.5%;
 }
 html[data-mode="creator"] .original-print { display: none; }
 html:not([data-mode="creator"]) .sketch-stage { display: none; }

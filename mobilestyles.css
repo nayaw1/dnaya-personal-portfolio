@@ -185,6 +185,12 @@
     }
     #mobileHero .sketch-stage { grid-column: auto; grid-row: auto; }
     #mobileHero .original-print { grid-column: auto; grid-row: auto; }
+    /* PastelMe2.png (1366x768): 560x560 window (x 440-1000, y 100-660) centred on the half face */
+    #mobileHero .original-print img {
+        width: 243.9%;
+        left: -78.6%;
+        top: -17.9%;
+    }
     #mobileHero .sketch-note {
         margin: .75rem 0 0 .5rem;
     }
