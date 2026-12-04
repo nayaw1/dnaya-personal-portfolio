@@ -394,6 +394,50 @@ html[data-mode="creator"] .sketch-stage:not(.is-webgl) {
   mask-image: none;
 }
 .sketch-stage.is-webgl img { display: none; }
+/* Creator Mode (data-mode "dev"): her original artwork, untouched, taped in as a print.
+   The PNG has a navy band baked in (transparent above and below), so the frame crops
+   to the band with object-fit and centers on the face. The file itself is not edited. */
+.original-print {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #0c1220;
+  box-shadow: 0 1px 2px rgba(29,27,24,.3), 0 10px 22px -8px rgba(29,27,24,.4);
+  transform: rotate(-1deg);
+}
+.original-print::before,
+.original-print::after {
+  content: "";
+  position: absolute;
+  top: -.8rem;
+  width: 4.5rem;
+  height: 1.5rem;
+  background: rgba(226,214,176,.75);
+  box-shadow: 0 1px 2px rgba(29,27,24,.18);
+  z-index: 1;
+}
+.original-print::before { left: -1.4rem; transform: rotate(-35deg); }
+.original-print::after { right: -1.4rem; transform: rotate(35deg); }
+.print-crop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.original-print img {
+  /* shows a 640x640 window of the 1200x1600 PNG (x 210-850, y 543-1183), all inside the navy band */
+  position: absolute;
+  display: block;
+  width: 187.5%;
+  height: auto;
+  max-width: none;
+  left: -32.8%;
+  top: -84.8%;
+}
+html[data-mode="creator"] .original-print { display: none; }
+html:not([data-mode="creator"]) .sketch-stage { display: none; }
 /* caption: a handwritten sketchbook entry */
 .sketch-note {
   display: flex;

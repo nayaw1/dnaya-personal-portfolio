@@ -184,6 +184,7 @@
         margin: 0 auto 1.5rem;
     }
     #mobileHero .sketch-stage { grid-column: auto; grid-row: auto; }
+    #mobileHero .original-print { grid-column: auto; grid-row: auto; }
     #mobileHero .sketch-note {
         margin: .75rem 0 0 .5rem;
     }
