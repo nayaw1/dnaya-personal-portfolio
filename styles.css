@@ -1,3 +1,10 @@
+/************* FONTS *************/
+@font-face {
+  font-family: "DwInk";
+  src: url("/assets/fonts/DwInk-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
 /************* LOADING SCREEN STYLES *************/
 /* No scrolling or scrollbar while the preloader exists; released when script.js removes it */
 html:has(#preloader),
@@ -265,6 +272,22 @@ button:focus-visible {
 #desktopHero {
   position: relative;
   border-bottom: 1px solid var(--rule);
+}
+
+#desktopTitle {
+  position: absolute;
+  top: 1.5rem;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  margin: 0;
+  font-family: "DwInk", "Caveat", cursive;
+  font-weight: 400;
+  font-size: clamp(2.75rem, 5vw, 4.25rem);
+  line-height: 1;
+  color: var(--accent);
+  text-align: center;
+  pointer-events: none;
 }
 #hero {
   display: grid;
