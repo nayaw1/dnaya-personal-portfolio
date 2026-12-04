@@ -6,10 +6,10 @@
 import * as THREE from 'three';
 
 const SRC = '/assets/DnayaInPastel.png';
-// Crop of the source image around the head (UV, v measured from the bottom).
-const UV_MIN = new THREE.Vector2(330 / 1200, 1 - 1183 / 1600);
-const UV_MAX = new THREE.Vector2(730 / 1200, 1 - 660 / 1600);
-const ASPECT = 523 / 400; // plane height for width 1
+// Crop of the source image: the same figure box as the transparent Creator Mode PNG (x 365-690, y 696-1184) (UV, v measured from the bottom).
+const UV_MIN = new THREE.Vector2(365 / 1200, 1 - 1184 / 1600);
+const UV_MAX = new THREE.Vector2(690 / 1200, 1 - 696 / 1600);
+const ASPECT = 488 / 326; // plane height for width 1
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lite = window.matchMedia('(pointer: coarse), (max-width: 1200px)').matches;
@@ -33,7 +33,7 @@ void main() {
   float o = 0.006;
   float l = (lumAt(vUv) * 2.0 + lumAt(vUv + vec2(o, 0.)) + lumAt(vUv - vec2(o, 0.))
            + lumAt(vUv + vec2(0., o)) + lumAt(vUv - vec2(0., o))) / 6.0;
-  vec2 d = (uv - vec2(0.55, 0.465)) / vec2(0.36, 0.45);
+  vec2 d = (uv - vec2(0.567, 0.50)) / vec2(0.442, 0.482);
   float dome = sqrt(max(0.0, 1.0 - dot(d, d)));
   float h = (dome * 0.2 + l * 0.03) * uDepth;
   vH = h;
@@ -68,7 +68,9 @@ void main() {
   // Remove the navy backdrop: blue dominance on dark pixels, feathered.
   float bg = smoothstep(0.015, 0.05, c.b - c.r) * (1.0 - smoothstep(0.1, 0.28, lum));
   // Soft elliptical crop around the head keeps the hair, drops the rest.
-  vec2 e = (vSt - vec2(0.55, 0.50)) / vec2(0.37, 0.47);
+  // Below the face the crop only feathers the sides, so the bust runs to a flat bottom edge.
+  vec2 e = (vSt - vec2(0.567, 0.539)) / vec2(0.454, 0.504);
+  if (vSt.y < 0.539) e.y = 0.0;
   float crop = 1.0 - smoothstep(0.8, 1.0, length(e));
   float subject = crop * (1.0 - bg);
 

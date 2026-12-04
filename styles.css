@@ -282,14 +282,14 @@ button:focus-visible {
 
 #desktopTitle {
   position: absolute;
-  top: 1.5rem;
+  top: 13.5rem;
   left: 0;
   right: 0;
   z-index: 1;
   margin: 0;
   font-family: "DwInk", "Caveat", cursive;
   font-weight: 400;
-  font-size: clamp(2.75rem, 5vw, 4.25rem);
+  font-size: clamp(4.75rem, 10vw, 8.25rem);
   line-height: 1;
   color: var(--accent);
   text-align: center;
@@ -383,7 +383,7 @@ button:focus-visible {
   grid-column: 2;
   grid-row: 1 / span 2;
   width: 100%;
-  aspect-ratio: 400 / 523;
+  aspect-ratio: 326 / 488;
   overflow: hidden;
   -webkit-mask-image: radial-gradient(ellipse 36% 46% at 55% 52%, #000 72%, transparent 100%);
   mask-image: radial-gradient(ellipse 36% 46% at 55% 52%, #000 72%, transparent 100%);
@@ -394,10 +394,10 @@ html[data-mode="creator"] .sketch-stage:not(.is-webgl) {
 }
 .sketch-stage img {
   position: absolute;
-  width: 300%;
+  width: 368.098%;
   height: auto;
-  left: -82.5%;
-  top: -126.2%;
+  left: -111.963%;
+  top: -142.623%;
   max-width: none;
   filter: url(#pencilSoft);
   mix-blend-mode: multiply;
@@ -447,7 +447,10 @@ html[data-mode="creator"] .sketch-stage:not(.is-webgl) {
   top: -142.623%;
 }
 /* desktop: fit below the spiral; the shirt sits on the page's bottom line (8px above the edge) */
-#hero .hero-portrait {
+#hero .hero-portrait,
+#hero .sketch-stage {
+  align-self: end;
+  justify-self: center;
   width: auto;
   max-width: 100%;
   height: min(640px, calc(100vh - 13rem));

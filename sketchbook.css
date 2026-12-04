@@ -44,6 +44,15 @@ html[data-mode="creator"] .page-face {
     var(--paper-tex) 0 0 / 240px 240px,
     var(--paper);
 }
+/* Developer Mode hero: clear the graph lines under and around the 3D portrait so the face reads */
+html[data-mode="creator"] #page-hero .page-face {
+  background:
+    var(--paper-tex) 0 0 / 240px 240px,
+    radial-gradient(ellipse 340px 460px at 50% 62%, var(--paper) 60%, transparent 100%),
+    linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--paper);
+}
 #book .section-title { margin-top: 0; }
 
 /* ---- small screens: stacked sheets, normal scrolling ---- */
