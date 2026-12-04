@@ -241,7 +241,8 @@ class SketchPortrait {
 }
 
 try {
-  document.querySelectorAll('.sketch-portrait .sketch-stage').forEach((s) => new SketchPortrait(s));
+  // Developer Mode is switched off for now (see DW_DEV_MODE_ENABLED in script.js): skip WebGL setup entirely.
+  if (window.DW_DEV_MODE_ENABLED) document.querySelectorAll('.sketch-portrait .sketch-stage').forEach((s) => new SketchPortrait(s));
 } catch (err) {
   // Leave the <img> fallback in place.
 }

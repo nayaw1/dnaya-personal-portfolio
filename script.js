@@ -113,6 +113,9 @@ cards.forEach(card => {
 });
 
 //NAV MODE BUTTON LOGIC
+// TODO: set to true when the Blender 3D portrait is ready and the #modeToggle button is restored in index.html.
+// While false the site always loads in Creator Mode (data-mode "dev"), ignoring any saved dw_mode.
+window.DW_DEV_MODE_ENABLED = false;
 (() => {
   const toggle = document.getElementById("modeToggle");
   const root = document.documentElement;
@@ -129,7 +132,7 @@ cards.forEach(card => {
   }
 
   // Load saved preference
-  const saved = localStorage.getItem("dw_mode");
+  const saved = window.DW_DEV_MODE_ENABLED ? localStorage.getItem("dw_mode") : null;
   setMode(saved === "creator" ? "creator" : "dev");
 
   // Toggle on click
