@@ -164,18 +164,6 @@ a:hover {
 :root {
   --mode-border: var(--rule);
 }
-html[data-mode="creator"] body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--rule) 1px, transparent 1px),
-    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
-  background-size: 28px 28px;
-  opacity: .45;
-}
 html[data-mode="creator"] .skill-rail { counter-reset: skill; }
 html[data-mode="creator"] .skill-item { counter-increment: skill; }
 html[data-mode="creator"] .skill-item::after {

@@ -37,22 +37,6 @@
   height: var(--band-h);
   background: var(--holes) 6px 0 repeat-x, var(--paper-tex) 0 0 / 240px 240px, var(--paper);
 }
-html[data-mode="creator"] .page-face {
-  background:
-    linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 28px 28px,
-    var(--paper-tex) 0 0 / 240px 240px,
-    var(--paper);
-}
-/* Developer Mode hero: clear the graph lines under and around the 3D portrait so the face reads */
-html[data-mode="creator"] #page-hero .page-face {
-  background:
-    var(--paper-tex) 0 0 / 240px 240px,
-    radial-gradient(ellipse 340px 460px at 50% 62%, var(--paper) 60%, transparent 100%),
-    linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 28px 28px,
-    var(--paper);
-}
 #book .section-title { margin-top: 0; }
 
 /* ---- small screens: stacked sheets, normal scrolling ---- */
@@ -78,7 +62,29 @@ html[data-mode="creator"] #page-hero .page-face {
 
 /* ---- desktop: turning pages ---- */
 @media (min-width: 1201px) {
+  /* everything in rem (nav, spiral, type, spacing) scales with the viewport; no 100vw widths, so no scrollbar overflow */
+  :root {
+    --vh: 100vh;
+    --coil-w: 1.75rem;                       /* 28px at 16px root */
+    --band-h: calc(var(--coil-w) * 44 / 28);
+    --nav-h: calc(4rem + 1px);
+    --foot-h: 2.75rem;
+  }
+  @supports (height: 100dvh) { :root { --vh: 100dvh; } }
+  html { font-size: clamp(14px, min(1.11vw, 1.78vh), 26px); }
+  @supports (height: 100dvh) { html { font-size: clamp(14px, min(1.11vw, 1.78dvh), 26px); } }
   html, body { height: 100%; overflow: hidden !important; }
+  #desktopNav { height: 4rem; }
+  .page-face::before {
+    background:
+      var(--holes) calc(var(--coil-w) * 6 / 28) 0 / var(--coil-w) var(--band-h) repeat-x,
+      var(--paper-tex) 0 0 / 240px 240px,
+      var(--paper);
+  }
+  .section-inner { max-width: 75rem; padding: 0 3rem; }
+  #book .section-title { margin-bottom: min(4rem, 6vh); }
+  .contact-content { gap: 2rem; }
+  #desktopNav .walker, #desktopNav .walker svg { width: 2.75rem; height: 2.75rem; }
   #book {
     position: fixed;
     top: var(--nav-h);
@@ -133,13 +139,13 @@ html[data-mode="creator"] #page-hero .page-face {
   .page.is-flipping { pointer-events: none; }
   #spiral {
     position: fixed;
-    top: calc(var(--nav-h) - 10px);
+    top: calc(var(--nav-h) - var(--coil-w) * 10 / 28);
     left: 0;
     right: 0;
-    height: 46px;
+    height: calc(var(--coil-w) * 46 / 28);
     z-index: 30;
     pointer-events: none;
-    background: var(--coil) 6px 0 repeat-x;
+    background: var(--coil) calc(var(--coil-w) * 6 / 28) 0 / var(--coil-w) 100% repeat-x;
   }
   footer {
     position: fixed;
@@ -155,17 +161,66 @@ html[data-mode="creator"] #page-hero .page-face {
     background: var(--paper);
     z-index: 10;
   }
-  /* hero fills the sheet */
+  /* ---- hero: one composition scaled from the available page height (--hh) ----
+     title (above) / portrait box (shirt bottom 8px above the page edge) / notes + caption beside it */
   #desktopHero {
+    --hh: calc(var(--vh) - var(--nav-h) - var(--foot-h) - var(--band-h));
+    --tf: min(calc(var(--hh) * .15), 8.4vw);                 /* title font size */
+    --gap: calc(var(--hh) * .035);                           /* title to portrait */
+    --ph: min(calc(var(--hh) - var(--tf) * 1.15 - var(--gap) - var(--hh) * .03 - 8px), 46vw);
+    --pw: calc(var(--ph) * 326 / 488);
+    --u: calc(var(--ph) / 640);                              /* 1 design px at the reference size */
+    --cg: max(1rem, calc(var(--u) * 28));                    /* column gap */
     display: flex;
-    min-height: calc(100% - var(--band-h));
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    box-sizing: border-box;
+    height: calc(100% - var(--band-h));
+    min-height: 0;
+    padding-bottom: 8px;
+    overflow: hidden;
     border-bottom: 0;
   }
-  #hero {
-    flex: 1;
-    min-height: 520px;
+  #desktopHero #desktopTitle {
+    position: relative;
+    top: auto;
+    flex: none;
+    width: 100%;
+    font-size: var(--tf);
+    line-height: 1.15;
+    margin: 0 0 var(--gap);
   }
-  #about, #deployments, #contact { padding: 40px 0 72px !important; background: transparent; }
+  #desktopHero #hero {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    height: var(--ph);
+    min-height: 0;
+    margin: 0;
+    padding: 0 calc(var(--u) * 32);
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr) var(--pw) minmax(0, 1fr);
+    grid-template-rows: calc(var(--ph) * .4) 1fr;
+    column-gap: var(--cg);
+  }
+  #desktopHero #hero .hero-portrait,
+  #desktopHero #hero .sketch-stage {
+    width: var(--pw);
+    height: var(--ph);
+    max-width: none;
+    margin: 0;
+    align-self: end;
+    justify-self: center;
+  }
+  #desktopHero #hero .legend-row { padding-bottom: calc(var(--u) * 28); }
+  #desktopHero #hero .legend dd { font-size: max(1.3rem, calc(var(--u) * 28)); }
+  #desktopHero #hero .legend-row::after { bottom: calc(var(--u) * 14); }
+  #desktopHero #hero .legend-row:first-child::after { right: calc(-1 * (var(--cg) + var(--pw) * .25)); width: calc(var(--pw) * .25); }
+  #desktopHero #hero .legend-row:last-child::after { left: calc(-1 * (var(--cg) + var(--pw) * .25)); width: calc(var(--pw) * .25 + var(--cg) - 4px); }
+  #desktopHero #hero .sketch-note { padding-bottom: calc(var(--u) * 24); }
+  #desktopHero .signature { font-size: max(1.8rem, calc(var(--u) * 44)); }
+  #about, #deployments, #contact { padding: 2.5rem 0 2.5rem !important; background: transparent; }
 }
 
 @media (min-width: 1201px) and (prefers-reduced-motion: reduce) {

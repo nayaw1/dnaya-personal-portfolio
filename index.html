@@ -455,7 +455,7 @@
           </article>
           <article class="plate">
             <figure class="plate-figure">
-              <img src="/assets/DnayaInPastel.png" alt="Self-portrait, half photograph and half stippled drawing" loading="lazy">
+              <img src="/assets/placeholders/DigitalIllustration.svg" alt="Self-portrait, half photograph and half stippled drawing" loading="lazy">
               <figcaption>plate 02</figcaption>
             </figure>
             <div class="plate-text">
@@ -476,7 +476,7 @@
           <article class="plate">
             <!-- TODO: replace assets/placeholders/plate-placeholder.svg with a game screenshot (e.g. assets/plate-racing-game.png) -->
             <figure class="plate-figure">
-              <img src="/assets/placeholders/plate-placeholder.svg" alt="Placeholder for the 3D Car Racing Game project" loading="lazy" data-placeholder="replace-me">
+              <img src="/assets/placeholders/RacingGame.svg" alt="3D Car Racing Game Project" loading="lazy" data-placeholder="Racing Game">
               <figcaption>plate 03</figcaption>
             </figure>
             <div class="plate-text">
@@ -499,7 +499,7 @@
           <article class="plate">
             <!-- TODO: replace assets/placeholders/plate-placeholder.svg with a calculator screenshot (e.g. assets/plate-cloud-calculator.png) -->
             <figure class="plate-figure">
-              <img src="/assets/placeholders/plate-placeholder.svg" alt="Placeholder for the Cloud Calculator project" loading="lazy" data-placeholder="replace-me">
+              <img src="/assets/placeholders/Calculator.svg" alt="Cloud Calculator Project" loading="lazy" data-placeholder="Calculator">
               <figcaption>plate 04</figcaption>
             </figure>
             <div class="plate-text">
@@ -1271,7 +1271,12 @@ function bindMobileButtons() {
           if (!hovering) snapRest(true);
         }).observe(document.body, { childList: true });
       }
-      window.addEventListener('resize', () => { if (!hovering) snapRest(); });
+      window.addEventListener('resize', () => {
+        if (!hovering) snapRest();
+        else if (targetLink && !raf) { targetX = x = standX(links.indexOf(targetLink)); render(); }
+      });
+      // link positions shift when the web fonts finish loading
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!hovering) snapRest(); });
       window.addEventListener('load', () => { if (!hovering) snapRest(); });
 
       // Replay the intro when the mode is toggled while she is at the pose 1 spot
