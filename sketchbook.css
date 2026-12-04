@@ -270,30 +270,66 @@
   #page-about .doodle-note { opacity: 0; }
   #page-about:not([inert]) .doodle-note { animation: doodle-fade .4s ease 2s forwards; }
 }
+#about .legend-mark path { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; animation: none !important; }
 @keyframes doodle-draw { to { stroke-dashoffset: 0; } }
 @keyframes doodle-fade { to { opacity: 1; } }
 
+#about .doodle-circle-ink { stroke: var(--ink); }
+#about .skills-legend { display: inline-flex; align-items: center; gap: .3em; margin-left: auto; font-family: "DwInk", "Caveat", cursive; font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: var(--ink); }
+#about .legend-mark { width: 1.9em; height: 1em; flex: none; stroke-width: 2; }
+#about .skills-legend .legend-ink { stroke: var(--ink); margin-left: .6em; }
+#about .resume-block-title { display: flex; align-items: center; gap: .6rem; }
+#about .learning-note {
+  position: relative; width: fit-content; max-width: 100%; padding: .9rem 1.3rem 1rem; margin: .4rem 0 0 .6rem;
+  background: #f8f3e4; box-shadow: 0 1px 3px rgba(29,27,24,.22), 0 0 0 1px rgba(29,27,24,.06); transform: rotate(.8deg);
+}
+#about .learning-note::before {
+  content: ""; position: absolute; top: -.55rem; left: 50%; width: 3.2rem; height: 1rem; margin-left: -1.6rem;
+  background: rgba(179,64,42,.18); transform: rotate(2deg);
+}
+#about .learning-note h4 { font-family: "DwInk", "Caveat", cursive; font-size: 1.5rem; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--accent); margin: 0 0 .3rem; }
+#about .learning-note ul { list-style: none; margin: 0; padding: 0; }
+#about .learning-note li { display: flex; align-items: center; gap: .6em; font-family: "DwInk", "Caveat", cursive; font-size: 1.4rem; line-height: 1.5; color: var(--ink); }
+#about .doodle-mini { width: 1.2em; height: 1.2em; flex: none; stroke-width: 2; }
+#about .skill-tags .skill-circled { margin-right: .9em; }
+
 @media (min-width: 1201px) {
-  #about .section-inner { max-width: 108rem; padding: 0 4rem; }
-  #page-about #about { padding-top: 1rem !important; padding-bottom: 1rem !important; }
-  #book #about .section-title { margin-bottom: min(1.2rem, 2vh); padding-top: .4rem; }
-  #about .section-title .folio { margin-bottom: .5rem; font-size: 1rem; }
-  #about .section-title h2 { font-size: 3.8rem; }
-  #about .resume-layout { grid-template-columns: 1.15fr 1fr; gap: 4.5rem; }
-  #about .resume-intro-title { font-size: 2.5rem; margin-bottom: .2rem; }
-  #about .resume-intro-sub { font-size: 1rem; margin-bottom: .7rem; }
-  #about .resume-intro-p { font-size: 1.3rem; line-height: 1.45; margin-bottom: 1rem; max-width: 48ch; }
-  #about .resume-block { margin-bottom: 1rem; }
-  #about .resume-block-title { font-size: .95rem; margin-bottom: 1rem; padding-bottom: .5rem; }
-  #about .resume-timeline { gap: 1rem; padding-left: 1.6rem; }
-  #about .resume-item { gap: .45rem; }
-  #about .resume-item::before { left: -2.05rem; top: .6rem; width: .7rem; height: .7rem; }
-  #about .resume-role { font-size: 1.5rem; }
-  #about .resume-date { font-size: 1rem; }
-  #about .resume-summary { font-size: 1.2rem; }
-  #about .resume-item-tags { font-size: .95rem; }
-  #about .resume-edu-minor { font-size: 1.2rem; }
-  #about .resume-edu { gap: .3rem; }
+  #about .section-inner { font-size: clamp(14px, min(1.25vw, calc(100vh / 55)), 34px); max-width: 112em; padding: 0 3.5em; }
+  #page-about #about { padding-top: .6em !important; padding-bottom: .6em !important; }
+  #book #about .section-title { margin-bottom: .6em; padding-top: .2em; }
+  #about .section-title .folio { margin-bottom: .5em; font-size: .8em; }
+  #about .section-title h2 { font-size: 2.9em; }
+  #about .resume-layout { grid-template-columns: 1fr 1.08fr; gap: 3.5em; align-items: stretch; }
+  #about .resume-left, #about .resume-right { display: flex; flex-direction: column; }
+  #about .resume-intro-title { font-size: 2em; margin-bottom: .15em; }
+  #about .resume-intro-sub { font-size: .85em; margin-bottom: .8em; }
+  #about .resume-intro-p { font-size: 1.25em; line-height: 1.45; margin-bottom: .9em; max-width: 54ch; }
+  #about .resume-block { margin-bottom: 1em; }
+  #about .resume-block-title { font-size: .85em; margin-bottom: .9em; padding-bottom: .45em; }
+  #about .resume-left > .resume-block:last-child { flex: 1; display: flex; flex-direction: column; }
+  #about .resume-timeline { flex: 1; justify-content: space-evenly; }
+  #about .resume-timeline { gap: 1em; padding-left: 1.6em; }
+  #about .resume-item { gap: .5em; }
+  #about .resume-item::before { left: -2.05em; top: .6em; width: .7em; height: .7em; }
+  #about .resume-role { font-size: 1.5em; }
+  #about .resume-date { font-size: .9em; }
+  #about .resume-summary { font-size: 1.25em; max-width: none; }
+  #about .resume-item:first-child .resume-summary { max-width: calc(100% - 7em); }
+  #about .resume-item-tags { font-size: .85em; }
+  #about .resume-edu-minor { font-size: 1.15em; }
+  #about .resume-edu { gap: .3em; }
+  #about .skills-grid { gap: 1.1em 1em; }
+  #about .skill-category, #about .learning-note { padding: .7em 1em .8em; gap: .3em; }
+  #about .skill-category h4 { font-size: 1.45em; }
+  #about .skill-tags span { font-size: 1.35em; line-height: 1.22; }
+  #about .doodle-note { font-size: 1.45em; }
+  #about .doodle-current { top: 2em; }
+  #about .doodle-current .doodle { width: 2.6em; height: 1.6em; }
+  #about .doodle-star { width: 1.7em; height: 1.7em; }
+  #about .skills-legend { font-size: 1.5em; }
+  #about .learning-note { width: auto; margin: 0; transform: rotate(.7deg); }
+  #about .learning-note h4 { font-size: 1.45em; }
+  #about .learning-note li { font-size: 1.3em; line-height: 1.35; }
 }
 
 @media (max-width: 1200px) {
