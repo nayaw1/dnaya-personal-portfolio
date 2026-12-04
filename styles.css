@@ -962,6 +962,19 @@ html:not([data-mode="creator"]) .sketch-stage { display: none; }
   grid-template-columns: 1fr;
   margin-bottom: 0;
 }
+
+.plate-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.plate-figure img[src$="DigitalDrawing.png"] {
+  object-position: 50% 0%;
+  transform: scale(1.4);
+  transform-origin: 30% 10%;
+}
+
 .plate {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
