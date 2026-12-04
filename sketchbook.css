@@ -1,0 +1,166 @@
+/************* SKETCHBOOK PAGES *************/
+/* Each section is one sheet (.page) of a spiral-bound sketchbook. The coil runs across the top.
+   Desktop (>1200px): sheets are stacked and turned over the top binding by pages.js.
+   Small screens: sheets stack in normal scrolling, each with its own coil. */
+:root {
+  --nav-h: 65px;          /* 64px nav + 1px rule */
+  --foot-h: 44px;
+  --desk: #d9d0bb;
+  --band-h: 44px;         /* punched-hole band at the top of every sheet */
+  --paper-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* page edge sits at y=10, hole centre at y=27 */
+  --coil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='46' viewBox='0 0 28 46'%3E%3Cpath d='M8 5 C 9 14 12 22 16 29' fill='none' stroke='%23222' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M8 5 C 9 14 12 22 16 29' fill='none' stroke='%23c9cbd0' stroke-width='1.2' stroke-linecap='round' transform='translate(-.6 0)'/%3E%3Cpath d='M8 5 C 7 1 18 -1 21 4' fill='none' stroke='%23222' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M16 29 C 17 32 20 33 22 31' fill='none' stroke='%23111' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --holes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='44' viewBox='0 0 28 44'%3E%3Ccircle cx='15' cy='17' r='5.4' fill='%23574f41' fill-opacity='.8'/%3E%3Ccircle cx='15' cy='17' r='5.4' fill='none' stroke='%23000' stroke-opacity='.25'/%3E%3Cpath d='M10.4 19.5 A5.4 5.4 0 0 0 19.6 19.5' fill='none' stroke='%23fff' stroke-opacity='.35'/%3E%3C/svg%3E");
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.page-back { display: none; }
+.page-face {
+  position: relative;
+  background: var(--paper-tex) 0 0 / 240px 240px, var(--paper);
+}
+.page-face:focus { outline: none; }
+.page-face:focus-visible { outline: 2px solid var(--accent); outline-offset: -6px; }
+/* punched holes */
+.page-face::before {
+  content: "";
+  display: block;
+  height: var(--band-h);
+  background: var(--holes) 6px 0 repeat-x, var(--paper-tex) 0 0 / 240px 240px, var(--paper);
+}
+html[data-mode="creator"] .page-face {
+  background:
+    linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--paper-tex) 0 0 / 240px 240px,
+    var(--paper);
+}
+#book .section-title { margin-top: 0; }
+
+/* ---- small screens: stacked sheets, normal scrolling ---- */
+@media (max-width: 1200px) {
+  #book { background: var(--desk); padding-top: 22px; }
+  .page { position: relative; margin-bottom: 22px; box-shadow: 0 2px 6px rgba(29,27,24,.25); }
+  .page::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -10px;
+    height: 46px;
+    background: var(--coil) 6px 0 repeat-x;
+    z-index: 2;
+    pointer-events: none;
+  }
+  #spiral { display: none; }
+  #mobileHero { padding-top: 0.5rem; }
+  #book .page + .page .section-title { padding-top: 0; }
+  .page-face::before { margin-bottom: 8px; }
+}
+
+/* ---- desktop: turning pages ---- */
+@media (min-width: 1201px) {
+  html, body { height: 100%; overflow: hidden !important; }
+  #book {
+    position: fixed;
+    top: var(--nav-h);
+    bottom: var(--foot-h);
+    left: 0;
+    right: 0;
+    overflow: hidden;
+    perspective: 2400px;
+    perspective-origin: 50% 0;
+    background: var(--desk);
+  }
+  .page {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 0;
+    transform-style: preserve-3d;
+    transition: transform .95s cubic-bezier(.45, .05, .3, 1), visibility 0s;
+    will-change: transform;
+  }
+  .page.is-turned {
+    transform: rotateX(180deg);
+    visibility: hidden;
+    transition: transform .95s cubic-bezier(.45, .05, .3, 1), visibility 0s .95s;
+  }
+  .page-face,
+  .page-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .page-face {
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(29,27,24,.3) transparent;
+    box-shadow: inset 0 -12px 18px -14px rgba(29,27,24,.22);
+  }
+  .page-face::before {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  .page-back {
+    display: block;
+    transform: rotateX(180deg);
+    pointer-events: none; /* hidden backfaces still hit-test in Chrome */
+    background: var(--paper-tex) 0 0 / 240px 240px, var(--paper-2);
+  }
+  .page.is-flipping .page-face,
+  .page.is-flipping .page-back { box-shadow: 0 16px 34px -6px rgba(29,27,24,.45); }
+  .page.is-flipping { pointer-events: none; }
+  #spiral {
+    position: fixed;
+    top: calc(var(--nav-h) - 10px);
+    left: 0;
+    right: 0;
+    height: 46px;
+    z-index: 30;
+    pointer-events: none;
+    background: var(--coil) 6px 0 repeat-x;
+  }
+  footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--foot-h);
+    box-sizing: border-box;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper);
+    z-index: 10;
+  }
+  /* hero fills the sheet */
+  #desktopHero {
+    display: flex;
+    min-height: calc(100% - var(--band-h));
+    border-bottom: 0;
+  }
+  #hero {
+    flex: 1;
+    min-height: 520px;
+  }
+  #about, #deployments, #contact { padding: 40px 0 72px !important; background: transparent; }
+}
+
+@media (min-width: 1201px) and (prefers-reduced-motion: reduce) {
+  .page,
+  .page.is-turned { transition: opacity .25s ease, visibility 0s; }
+  .page.is-turned { transform: none; opacity: 0; transition: opacity .25s ease, visibility 0s .25s; }
+}

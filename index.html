@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles.css"/>
 
   <link rel="stylesheet" href="mediaqueries.css"/>
+  <link rel="stylesheet" href="sketchbook.css"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 
@@ -160,6 +161,10 @@
     </div> -->
   </nav>
 
+  <!-- SKETCHBOOK: each .page is one sheet; script turns them over the top binding on desktop -->
+  <main id="book">
+  <div class="page" id="page-hero" data-page="hero" data-title="Introduction">
+    <div class="page-face" tabindex="-1" role="region" aria-label="Introduction">
   <!-- (desktop) HERO -->
   <div id="desktopHero">
     <section id="hero">
@@ -203,7 +208,7 @@
         <h2 class="mobileSubtitle">Creative Developer</h2>
         <figure class="sketch-portrait">
           <div class="original-print">
-            <span class="print-crop"><img src="/assets/DnayaInPastel.png" alt="Self-portrait, half photograph and half stippled drawing of Dnaya Wilson smiling" width="1200" height="1600" decoding="async"></span>
+            <span class="print-crop"><img src="/assets/PastelMe2.png" alt="Self-portrait: half of Dnaya Wilson's smiling face, drawn in stippled ink and colour" width="1366" height="768" decoding="async"></span>
           </div>
           <div class="sketch-stage">
             <img src="/assets/DnayaInPastel.png" alt="Self-portrait, half photograph and half stippled drawing" width="1200" height="1600" decoding="async">
@@ -271,8 +276,13 @@
   </div>
 
 
+    </div>
+    <div class="page-back" aria-hidden="true"></div>
+  </div>
   <!-- ALL SECTIONS -->
     <!-- ABOUT -->
+  <div class="page" id="page-about" data-page="about" data-title="Who I Am">
+    <div class="page-face" tabindex="-1" role="region" aria-label="Who I Am">
     <section id="about">
       <div class="section-inner">
         <div class="section-title">
@@ -406,6 +416,11 @@
       </div>
     </div>
 
+    </div>
+    <div class="page-back" aria-hidden="true"></div>
+  </div>
+  <div class="page" id="page-deployments" data-page="deployments" data-title="What I Build">
+    <div class="page-face" tabindex="-1" role="region" aria-label="What I Build">
     <!-- PROJECTS -->
     <section id="deployments">
       <div class="section-inner">
@@ -534,6 +549,11 @@
       </div>
     </div>
 
+    </div>
+    <div class="page-back" aria-hidden="true"></div>
+  </div>
+  <div class="page" id="page-contact" data-page="contact" data-title="What's Next">
+    <div class="page-face" tabindex="-1" role="region" aria-label="What's Next">
     <!-- CONTACT SECTION -->
     <section id="contact">
       <div class="section-inner">
@@ -572,9 +592,13 @@
           </button>
         </div>
       </div>
-      </div>
     </section>
-
+    </div>
+    <div class="page-back" aria-hidden="true"></div>
+  </div>
+  </main>
+  <div id="spiral" aria-hidden="true"></div>
+  <div id="pageStatus" class="sr-only" role="status" aria-live="polite"></div>
     <!-- Connect With Me Modal -->
     <dialog id="contactDialog" aria-labelledby="contactTitle">
       <form class="modal" id="contactForm" method="dialog">
@@ -615,7 +639,6 @@
         </div>
       </form>
     </dialog>
-  </div>
 
 
   <!-- FOOTER -->
@@ -647,6 +670,7 @@
 
   <!-- SCRIPT -->
   <script src="script.js"></script>
+  <script src="pages.js"></script>
 
   <!-- IMPORT MAP FOR: 'three' -->
   <script type="importmap">

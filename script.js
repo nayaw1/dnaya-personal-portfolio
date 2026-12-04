@@ -4,6 +4,8 @@
 (function () {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
+  // Remember a deep link (#about etc.) for the sketchbook page turner before it is cleared
+  window.__initialHash = location.hash;
   const forceTop = () => {
     // Clear hash so anchors can't pull you back down on reload
     if (location.hash) {
