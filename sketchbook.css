@@ -306,7 +306,7 @@
   #about .resume-intro-p { font-size: 1.25em; line-height: 1.45; margin-bottom: .9em; max-width: 54ch; }
   #about .resume-block { margin-bottom: 1em; }
   #about .resume-block-title { font-size: .85em; margin-bottom: .9em; padding-bottom: .45em; }
-  #about .resume-left > .resume-block:last-child { flex: 1; display: flex; flex-direction: column; }
+  #about .resume-left > .resume-block:has(.resume-timeline) { flex: 1; display: flex; flex-direction: column; }
   #about .resume-timeline { flex: 1; justify-content: space-evenly; }
   #about .resume-timeline { gap: 1em; padding-left: 1.6em; }
   #about .resume-item { gap: .5em; }
@@ -318,7 +318,9 @@
   #about .resume-item-tags { font-size: .85em; }
   #about .resume-edu-minor { font-size: 1.15em; }
   #about .resume-edu { gap: .3em; }
-  #about .skills-grid { gap: 1.1em 1em; }
+  #about .skills-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1em .9em; }
+  #about .resume-edu-block { margin-bottom: 0; }
+  #about .resume-left > .resume-block:has(.resume-timeline) { margin-bottom: .6em; }
   #about .skill-category, #about .learning-note { padding: .7em 1em .8em; gap: .3em; }
   #about .skill-category h4 { font-size: 1.45em; }
   #about .skill-tags span { font-size: 1.35em; line-height: 1.22; }
@@ -343,10 +345,14 @@
 }
 
 /* ---- What's Next: contact + project checklist ---- */
-.contact-main { display: flex; flex-direction: column; align-items: flex-start; gap: 2rem; min-width: 0; }
+/* contact block: centered on the page */
+.contact-content { max-width: none; align-items: center; }
+.contact-main { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2rem; min-width: 0; margin: 0 auto; }
+.contact-info p { margin-left: auto; margin-right: auto; padding-bottom: 0 !important; }
+.contact-methods { justify-content: center; }
 .project-checklist {
   position: relative; min-width: 0; box-sizing: border-box;
-  padding: 1.6rem 1.8rem 1.4rem; margin-top: .6rem;
+  padding: 1.6rem 1.8rem 1.4rem; margin-top: 1.4rem;
   background: var(--paper-2); transform: rotate(-1deg);
   box-shadow: 0 1px 2px rgba(29,27,24,.18), 0 6px 14px -8px rgba(29,27,24,.3);
   font-family: "DwInk", "Caveat", cursive; color: var(--ink);
@@ -375,22 +381,65 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6 C20 3 45 7.5 70 4.5 S92 4 100 5' fill='none' stroke='%23b3402a' stroke-width='1.8' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 58% / 100% .4em no-repeat;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
+/* What's Next: scaled-up centered contact */
 @media (min-width: 1201px) {
-  .contact-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: 3rem; align-items: start; max-width: none; }
+  #contact .section-inner { font-size: clamp(14px, min(1.25vw, calc(100vh / 55)), 34px); max-width: 112em; padding: 0 3.5em; }
+  #contact .contact-content { min-height: calc(100vh - 30em); justify-content: center; }
+  #contact .contact-main { gap: 2.2em; max-width: 44em; }
+  #contact .contact-info h3 { font-size: 3.4em; margin-bottom: .3em; }
+  #contact .contact-info p { font-size: 1.35em; max-width: 36em; margin-bottom: 1.4em; }
+  #contact .contact-method a { font-size: 1.4em; }
+  #contact .contact-methods { gap: 1em 3em; }
+  #contact .cta-button { font-size: 1.25em; padding: .8em 1.8em; }
 }
 @media (max-width: 1200px) {
-  .contact-content { max-width: 100%; }
-  .project-checklist { width: 100%; max-width: 30rem; }
+  #contact .contact-content { padding: 1rem 0 2rem; }
+  }
+@media (max-width: 520px) {
+  }
+/* project checklist inside Who I Am */
+#about .project-checklist { width: auto; max-width: none; margin: 1.6rem 0 .6rem .4rem; padding: 1.2rem 1.4rem 1.2rem; transform: rotate(-.6deg); display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 1.6rem; }
+#about .project-checklist h3 { grid-column: 1 / -1; }
+@media (min-width: 701px) {
+  #about .project-checklist { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
-/* desktop: lay the two lists side by side so the page fits without scrolling */
 @media (min-width: 1201px) {
-  .contact-content { grid-template-columns: minmax(0, 1fr) minmax(0, 34rem); gap: 2rem; }
-  .contact-info h3 { font-size: 2.4rem; margin-bottom: .8rem; }
-  .contact-info p { margin-bottom: 1rem; }
-  .contact-main { gap: 1.2rem; }
-  #book .section-title { margin-bottom: 1.5rem; }
-  .project-checklist { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 1.4rem; padding: 1.2rem 1.4rem 1rem; margin-top: 0; }
-  .project-checklist h3 { grid-column: 1 / -1; font-size: 1.7rem; margin-bottom: .1rem; }
-  .project-checklist h4 { margin-top: .2rem; }
-  .checklist li { font-size: 1.15rem; padding: .08rem 0; }
+  #about .project-checklist { margin: 1.3em 0 0 .3em; padding: .6em 1.2em .6em; column-gap: 1.4em; font-size: 1em; }
+  #about .project-checklist h3 { font-size: 1.7em; margin-bottom: 0; }
+  #about .project-checklist h4 { font-size: 1.35em; margin: .2em 0 .1em; }
+  #about .checklist li { font-size: 1.15em; line-height: 1.15; padding: .03em 0; gap: .5em; }
+  #about .check-box { width: 1em; height: 1em; margin-top: .15em; }
+  #about .project-checklist::before { top: -.6em; width: 5em; height: 1.2em; }
+}
+@media (min-width: 1201px) {
+  #about .resume-right > .resume-block:last-child { margin-bottom: 0; }
+  #about .skills-grid { gap: .9em .9em; }
+  #about .project-checklist { margin-top: 1.1em; }
+}
+@media (min-width: 1201px) and (max-height: 720px) {
+  #contact .section-inner { font-size: 13px; }
+  #book #contact .section-title { margin-bottom: .4rem; }
+  #contact .contact-main { gap: 1.2em; }
+  #contact .contact-info h3 { font-size: 3em; }
+  #contact .contact-info p { margin-bottom: .8em; line-height: 1.55; }
+}
+@media (min-width: 1201px) {
+  #about .skills-grid { gap: .75em .9em; }
+  #about .project-checklist { margin-top: .9em; }
+  #about .resume-right .resume-block-title { margin-bottom: .7em; }
+  #about .resume-left > .resume-block:has(.resume-timeline) { margin-bottom: .3em; }
+}
+@media (min-width: 1201px) {
+  #page-about #about { padding-bottom: 0 !important; }
+  #about .resume-edu-block .resume-block-title { margin-bottom: .6em; }
+}
+@media (min-width: 1201px) {
+  #page-about #about { padding-bottom: .9em !important; }
+  #about .skill-tags span, #about .learning-note li { font-size: 1.22em; }
+  #about .resume-edu-block { margin-top: .4em; }
+}
+@media (min-width: 1201px) {
+  #about .resume-intro-sub { margin-bottom: .5em; }
+  #about .resume-intro-p { margin-bottom: .5em; }
+  #about .resume-edu-block { margin-top: .1em; }
 }

@@ -1,0 +1,76 @@
+127.0.0.1 - - [05/Dec/2026 12:42:36] code 404, message File not found
+127.0.0.1 - - [05/Dec/2026 12:42:36] "GET /sketch-portrait.js HTTP/1.1" 404 -
+127.0.0.1 - - [05/Dec/2026 12:42:36] "GET /sketchbook.css HTTP/1.1" 200 -
+PASS 1280: who-i-am current
+1280 WHO {'hov': False, 'ov': [], 'out': 0, 'scroll': 123, 'vh': 650} {'contentBottom': 725, 'faceBottom': 612, 'vh': 650}
+PASS 1280x650: who no overflow/overlap
+  scroll 123
+PASS 1280: next current
+1280 NEXT {'hov': False, 'ov': [], 'out': 0, 'scroll': 0, 'vh': 650}
+PASS 1280x650: next no overflow/overlap/scroll
+PASS 1280: link "Half-drawn face" -> plate-digital-illustration {'cur': 2, 'top': 110.84375, 'bottom': 490.484375, 'ftop': 57, 'fbot': 611.5, 'vh': 650}
+PASS 1280: link "Creative personal portfolio (desktop & mobile)" -> plate-interactive-portfolio {'cur': 2, 'top': 110, 'bottom': 524.84375, 'ftop': 57, 'fbot': 611.5, 'vh': 650}
+PASS 1280: link "Calculator" -> plate-cloud-calculator {'cur': 2, 'top': 197.328125, 'bottom': 576.96875, 'ftop': 57, 'fbot': 611.5, 'vh': 650}
+PASS 1280: keyboard Enter on link
+PASS 1280: page turns (0,3)
+PASS 1280: nav turn
+PASS 1440: who-i-am current
+1440 WHO {'hov': False, 'ov': [], 'out': 0, 'scroll': 0, 'vh': 790} {'contentBottom': 737, 'faceBottom': 751, 'vh': 790}
+PASS 1440x790: who no overflow/overlap
+  scroll 0
+PASS 1440: next current
+1440 NEXT {'hov': False, 'ov': [], 'out': 0, 'scroll': 0, 'vh': 790}
+PASS 1440x790: next no overflow/overlap/scroll
+PASS 1440: link "Half-drawn face" -> plate-digital-illustration {'cur': 2, 'top': 111.921875, 'bottom': 493.21875, 'ftop': 57.234375, 'fbot': 751.34375, 'vh': 790}
+PASS 1440: link "Creative personal portfolio (desktop & mobile)" -> plate-interactive-portfolio {'cur': 2, 'top': 112.25, 'bottom': 528.921875, 'ftop': 57.234375, 'fbot': 751.34375, 'vh': 790}
+PASS 1440: link "Calculator" -> plate-cloud-calculator {'cur': 2, 'top': 334.890625, 'bottom': 716.1875, 'ftop': 57.234375, 'fbot': 751.34375, 'vh': 790}
+PASS 1440: keyboard Enter on link
+PASS 1440: page turns (0,3)
+PASS 1440: nav turn
+PASS 1440: who-i-am current
+1440 WHO {'hov': False, 'ov': [], 'out': 0, 'scroll': 0, 'vh': 900} {'contentBottom': 843, 'faceBottom': 856, 'vh': 900}
+PASS 1440x900: who no overflow/overlap
+  scroll 0
+PASS 1440: next current
+1440 NEXT {'hov': False, 'ov': [], 'out': 0, 'scroll': 0, 'vh': 900}
+PASS 1440x900: next no overflow/overlap/scroll
+PASS 1440: link "Half-drawn face" -> plate-digital-illustration {'cur': 2, 'top': 125.03125, 'bottom': 558.8125, 'ftop': 64.921875, 'fbot': 856.046875, 'vh': 900}
+PASS 1440: link "Creative personal portfolio (desktop & mobile)" -> plate-interactive-portfolio {'cur': 2, 'top': 124.734375, 'bottom': 599.03125, 'ftop': 64.921875, 'fbot': 856.046875, 'vh': 900}
+PASS 1440: link "Calculator" -> plate-cloud-calculator {'cur': 2, 'top': 382.109375, 'bottom': 815.890625, 'ftop': 64.921875, 'fbot': 856.046875, 'vh': 900}
+PASS 1440: keyboard Enter on link
+PASS 1440: page turns (0,3)
+PASS 1440: nav turn
+PASS 1920: who-i-am current
+1920 WHO {'hov': False, 'ov': [], 'out': 0, 'scroll': 0, 'vh': 1080} {'contentBottom': 1007, 'faceBottom': 1027, 'vh': 1080}
+PASS 1920x1080: who no overflow/overlap
+  scroll 0
+PASS 1920: next current
+1920 NEXT {'hov': False, 'ov': [], 'out': 0, 'scroll': 0, 'vh': 1080}
+PASS 1920x1080: next no overflow/overlap/scroll
+PASS 1920: link "Half-drawn face" -> plate-digital-illustration {'cur': 2, 'top': 146.28125, 'bottom': 670.84375, 'ftop': 77.890625, 'fbot': 1027.140625, 'vh': 1080}
+PASS 1920: link "Creative personal portfolio (desktop & mobile)" -> plate-interactive-portfolio {'cur': 2, 'top': 146.515625, 'bottom': 720.28125, 'ftop': 77.890625, 'fbot': 1027.140625, 'vh': 1080}
+PASS 1920: link "Calculator" -> plate-cloud-calculator {'cur': 2, 'top': 454.609375, 'bottom': 979.171875, 'ftop': 77.890625, 'fbot': 1027.140625, 'vh': 1080}
+PASS 1920: keyboard Enter on link
+PASS 1920: page turns (0,3)
+PASS 1920: nav turn
+PASS 2560: who-i-am current
+2560 WHO {'hov': False, 'ov': [], 'out': 0, 'scroll': 0, 'vh': 1440} {'contentBottom': 1337, 'faceBottom': 1370, 'vh': 1440}
+PASS 2560x1440: who no overflow/overlap
+  scroll 0
+PASS 2560: next current
+2560 NEXT {'hov': False, 'ov': [], 'out': 0, 'scroll': 0, 'vh': 1440}
+PASS 2560x1440: next no overflow/overlap/scroll
+PASS 2560: link "Half-drawn face" -> plate-digital-illustration {'cur': 2, 'top': 189.609375, 'bottom': 891.8125, 'ftop': 103.515625, 'fbot': 1369.515625, 'vh': 1440}
+PASS 2560: link "Creative personal portfolio (desktop & mobile)" -> plate-interactive-portfolio {'cur': 2, 'top': 190.03125, 'bottom': 958.609375, 'ftop': 103.515625, 'fbot': 1369.515625, 'vh': 1440}
+PASS 2560: link "Calculator" -> plate-cloud-calculator {'cur': 2, 'top': 603.390625, 'bottom': 1305.59375, 'ftop': 103.515625, 'fbot': 1369.515625, 'vh': 1440}
+PASS 2560: keyboard Enter on link
+PASS 2560: page turns (0,3)
+PASS 2560: nav turn
+390 WHO {'hov': False, 'ov': [], 'out': 0, 'scroll': 0, 'vh': 844} 
+PASS 390x844: who no overflow/overlap
+390 NEXT {'hov': False, 'ov': [], 'out': 0, 'scroll': 0, 'vh': 844}
+PASS 390x844: next no overflow/overlap/scroll
+PASS 390: link "Half-drawn face" -> plate-digital-illustration {'cur': 2, 'top': 4.484375, 'bottom': 571.609375, 'ftop': -835.453125, 'fbot': 1957.484375, 'vh': 844}
+PASS 390: link "Creative personal portfolio (desktop & mobile)" -> plate-interactive-portfolio {'cur': 2, 'top': -0.453125, 'bottom': 539.484375, 'ftop': -236.453125, 'fbot': 2556.484375, 'vh': 844}
+PASS 390: link "Calculator" -> plate-cloud-calculator {'cur': 2, 'top': 63.359375, 'bottom': 630.484375, 'ftop': -1984.453125, 'fbot': 808.484375, 'vh': 844}
+FAILS: []
