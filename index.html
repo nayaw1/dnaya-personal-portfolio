@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>DIGITAL DOODLES</title>
-  <link rel="icon" type="image/x-icon" href="/assets/favicon.ico"/>
+  <link rel="icon" type="image/x-icon" href="/assets/favicon/favicon.ico"/>
   <link rel="stylesheet" href="mobilestyles.css"/>
   <link rel="stylesheet" href="styles.css"/>
 
@@ -127,13 +127,14 @@
             <path d="M 38 36 L 46 36 L 47.5 44 L 36.5 44 Z" fill="white" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
           </g>
 
-          <!-- legs - will animate to step forward/back -->
+          <!-- legs - animation to step forward/back -->
           <line class="leg-left" x1="32" y1="34" x2="28" y2="50"/>
           <line class="leg-right" x1="32" y1="34" x2="36" y2="50"/>
         </g>
       </svg>
     </div>
     <div>
+      <!-- Navigation Options (desktop) -->
       <ul class="navLinks">
         <li><a href="#about">Who I Am</a></li>
         <li><a href="#deployments">What I Build</a></li>
@@ -172,7 +173,6 @@
     <h1 id="desktopTitle">DIGITAL DOODLES</h1>
     <section id="hero">
       <div class="hero-copy">
-        <!-- <h1 class="hero-name">Dnaya Wilson, Creative Developer</h1> -->
         <dl class="legend">
           <div class="legend-row">
             <dt><span class="swatch swatch-ink" aria-hidden="true"></span>CODER</dt>
@@ -233,7 +233,7 @@
       </div>
     </section>
   </div>
-  <!-- WALKER DIVIDER 0: FRONTEND -->
+  <!-- (mobile) WALKER DIVIDER 0: FRONTEND -->
   <div class="walker-divider" id="walkerDivider0">
     <span class="wd-skill" data-skill="HTML">HTML</span>
     <span class="wd-skill" data-skill="JavaScript">JavaScript</span>
@@ -257,10 +257,9 @@
     </div>
   </div>
 
-  
-  <!-- SKILL RAIL (desktop) -->
-  <div class="skill-rail-wrap" #desktopRail>
 
+  <!-- SKILL RAIL (mobile) -->
+  <div class="skill-rail-wrap" #desktopRail>
     <div class="skill-rail">
       <span class="skill-item">HTML</span>
       <span class="skill-item">CSS</span>
@@ -270,14 +269,13 @@
       <span class="skill-item">Three.js</span>
       <span class="skill-item">Motion</span>
     </div>
-
-
   </div>
 
 
     </div>
     <div class="page-back" aria-hidden="true"></div>
   </div>
+  
   <!-- ALL SECTIONS -->
     <!-- ABOUT -->
   <div class="page" id="page-about" data-page="about" data-title="Who I Am">
@@ -384,6 +382,8 @@
                   <h4>Creative</h4>
                   <div class="skill-tags">
                     <span>Photoshop</span><span>Illustrator</span><span>Adobe Fresco</span><span>Motion Design</span><span>Figma</span>
+                  </div>
+                </div>
                 <div class="learning-note">
                   <h4>Learning lately</h4>
                   <ul>
@@ -391,8 +391,6 @@
                     <li><svg class="doodle doodle-mini" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 13 H11 L14 8 H26 L29 13 H36 V32 H4 Z"/><path pathLength="1" d="M26 22 A6 6 0 1 1 14 22 A6 6 0 1 1 26 22"/></svg>camera + video</li>
                     <li><svg class="doodle doodle-mini" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path pathLength="1" d="M20 4 L24 15 L36 15.5 L26.5 23 L30 35 L20 28 L10 35.5 L13.5 23.5 L4 16 L16 15 Z"/></svg>making cool content</li>
                   </ul>
-                </div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -440,6 +438,7 @@
     </div>
     <div class="page-back" aria-hidden="true"></div>
   </div>
+
   <div class="page" id="page-deployments" data-page="deployments" data-title="What I Build">
     <div class="page-face" tabindex="-1" role="region" aria-label="What I Build">
     <!-- PROJECTS -->
@@ -451,7 +450,7 @@
         </div>
 
         <div class="projects-grid">
-          <article class="plate">
+          <article class="plate" id="plate-interactive-portfolio">
             <!-- TODO: replace assets/placeholders/plate-placeholder.svg with a screenshot or sketch of this portfolio -->
             <figure class="plate-figure">
               <img src="/assets/placeholders/plate-placeholder.svg" alt="Placeholder for the Interactive Portfolio project" loading="lazy" data-placeholder="replace-me">
@@ -475,7 +474,7 @@
               </div>
             </div>
           </article>
-          <article class="plate">
+          <article class="plate" id="plate-digital-illustration">
             <figure class="plate-figure">
               <img src="/assets/placeholders/DigitalDrawingCropped.png" alt="Self-portrait, half photograph and half stippled drawing" loading="lazy">
               <figcaption>plate 02</figcaption>
@@ -495,7 +494,7 @@
               </div>
             </div>
           </article>
-          <article class="plate">
+          <article class="plate" id="plate-racing-game">
             <!-- TODO: replace assets/placeholders/plate-placeholder.png with a game screenshot (e.g. assets/plate-racing-game.png) -->
             <figure class="plate-figure">
               <img src="/assets/placeholders/RacingGame.png" alt="3D Car Racing Game Project" loading="lazy" data-placeholder="Racing Game">
@@ -518,7 +517,7 @@
               </div>
             </div>
           </article>
-          <article class="plate">
+          <article class="plate" id="plate-cloud-calculator">
             <!-- TODO: replace assets/placeholders/plate-placeholder.png with a calculator screenshot (e.g. assets/plate-cloud-calculator.png) -->
             <figure class="plate-figure">
               <img src="/assets/placeholders/Calculator.png" alt="Cloud Calculator Project" loading="lazy" data-placeholder="Calculator">
@@ -583,34 +582,56 @@
           <h2>What's Next</h2>
         </div>
         <div class="contact-content">
-          <div class="contact-info">
-            <h3>Ready to create something amazing?</h3>
-            <p>I'm always interested in new opportunities and creative collaborations. Whether you have a project in mind or just want to chat about web development, I'd love to hear from you.</p>
-            
-            <div class="contact-methods">
-              <div class="contact-method">
-                <span class="method-icon">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-10h3v10zm-1.5-11.268c-.966 0-1.75-.784-1.75-1.75s.784-1.75 1.75-1.75 1.75.784 1.75 1.75-.784 1.75-1.75 1.75zm13.5 11.268h-3v-5.604c0-1.337-.027-3.063-1.867-3.063-1.869 0-2.156 1.459-2.156 2.967v5.7h-3v-10h2.881v1.367h.041c.401-.761 1.381-1.563 2.844-1.563 3.042 0 3.604 2.002 3.604 4.604v5.592z"/>
-                  </svg>
-                </span>
-                <a href="https://www.linkedin.com/in/dnayawilson/">LinkedIn</a>
-              </div>
-              <div class="contact-method">
-                <span class="method-icon">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 0 1-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 0 1 4.82 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.49h8.1l2.44-7.49a.42.42 0 0 1 .11-.18.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.51 1.22 3.78a.84.84 0 0 1-.3.94z"/>
-                  </svg>
-                </span>
-                <a href="https://github.com/nayaw1">GitHub</a>
+          <div class="contact-main">
+            <div class="contact-info">
+              <h3>Ready to create something amazing?</h3>
+              <p>I'm always interested in new opportunities and creative collaborations. Whether you have a project in mind or just want to chat about web development, I'd love to hear from you.</p>
+              
+              <div class="contact-methods">
+                <div class="contact-method">
+                  <span class="method-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-10h3v10zm-1.5-11.268c-.966 0-1.75-.784-1.75-1.75s.784-1.75 1.75-1.75 1.75.784 1.75 1.75-.784 1.75-1.75 1.75zm13.5 11.268h-3v-5.604c0-1.337-.027-3.063-1.867-3.063-1.869 0-2.156 1.459-2.156 2.967v5.7h-3v-10h2.881v1.367h.041c.401-.761 1.381-1.563 2.844-1.563 3.042 0 3.604 2.002 3.604 4.604v5.592z"/>
+                    </svg>
+                  </span>
+                  <a href="https://www.linkedin.com/in/dnayawilson/">LinkedIn</a>
+                </div>
+                <div class="contact-method">
+                  <span class="method-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 0 1-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 0 1 4.82 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.49h8.1l2.44-7.49a.42.42 0 0 1 .11-.18.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.51 1.22 3.78a.84.84 0 0 1-.3.94z"/>
+                    </svg>
+                  </span>
+                  <a href="https://github.com/nayaw1">GitHub</a>
+                </div>
               </div>
             </div>
+            <button class="cta-button" id="openContact">
+              <span>Connect</span>
+              <span class="button-arrow">→</span>
+            </button>
           </div>
-          
-          <button class="cta-button" id="openContact">
-            <span>Connect</span>
-            <span class="button-arrow">→</span>
-          </button>
+          <aside class="project-checklist" aria-labelledby="checklistTitle">
+            <h3 id="checklistTitle">Project checklist</h3>
+            <div class="checklist-group">
+              <h4>Done</h4>
+              <ul class="checklist">
+                  <li class="is-done"><span class="check-box" aria-hidden="true"></span><a href="#plate-digital-illustration"><span class="check-text">Half-drawn face</span><span class="sr-only"> (view project)</span></a></li>
+                  <li class="is-done"><span class="check-box" aria-hidden="true"></span><a href="#plate-interactive-portfolio"><span class="check-text">Creative personal portfolio (desktop &amp; mobile)</span><span class="sr-only"> (view project)</span></a></li>
+                  <li class="is-done"><span class="check-box" aria-hidden="true"></span><a href="#plate-cloud-calculator"><span class="check-text">Calculator</span><span class="sr-only"> (view project)</span></a></li>
+                  <li class="is-done"><span class="check-box" aria-hidden="true"></span><span class="check-text">Domain shopping</span></li>
+              </ul>
+            </div>
+            <div class="checklist-group">
+              <h4>Up next</h4>
+              <ul class="checklist">
+                  <li class="is-next"><span class="check-box" aria-hidden="true"></span><span class="check-text">3D version of my drawing</span></li>
+                  <li class="is-next"><span class="check-box" aria-hidden="true"></span><span class="check-text">AI bot</span></li>
+                  <li class="is-next"><span class="check-box" aria-hidden="true"></span><span class="check-text">My own cartoon version of myself (coming to this site)</span></li>
+                  <li class="is-next"><span class="check-box" aria-hidden="true"></span><span class="check-text">Videography &amp; content creating with my drawings</span></li>
+              </ul>
+            </div>
+          </aside>
         </div>
       </div>
     </section>

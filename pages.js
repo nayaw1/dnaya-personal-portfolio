@@ -28,6 +28,13 @@
     const sec = pages[i].querySelector('section[id]');
     return '#' + (sec ? sec.id : pages[i].dataset.page);
   }
+  // scroll offset that brings el into view below the sticky punched-hole band (offsetTop works while the sheet is flipped)
+  function revealTop(face, el) {
+    let y = 0;
+    for (let n = el; n && n !== face; n = n.offsetParent) y += n.offsetTop;
+    const band = parseFloat(getComputedStyle(face, '::before').height) || 0;
+    return Math.max(0, y - band - 16);
+  }
   function layout() {
     pages.forEach((p, i) => {
       const turned = i < current;
@@ -60,6 +67,7 @@
     const steps = Math.abs(target - from);
     busy = true;
     faces[target].scrollTop = 0;
+    if (opts.reveal) faces[target].scrollTop = revealTop(faces[target], opts.reveal);
     current = target;
     // inert / z-order switch right away; the CSS transition animates the flip
     pages.forEach((p, i) => {
@@ -107,7 +115,9 @@
     const i = pageFromHash(a.getAttribute('href'));
     if (i < 0) return;
     e.preventDefault();
-    goTo(i, { focus: true });
+    const id = decodeURIComponent(a.getAttribute('href').slice(1));
+    const el = document.getElementById(id);
+    goTo(i, { focus: true, reveal: el && el.closest('section[id]') !== el ? el : null });
   });
   function onHistory() {
     const i = pageFromHash(location.hash);

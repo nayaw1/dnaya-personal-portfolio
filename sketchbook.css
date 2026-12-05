@@ -341,3 +341,56 @@
 @media (max-width: 520px) {
   #about .skills-grid { grid-template-columns: 1fr; }
 }
+
+/* ---- What's Next: contact + project checklist ---- */
+.contact-main { display: flex; flex-direction: column; align-items: flex-start; gap: 2rem; min-width: 0; }
+.project-checklist {
+  position: relative; min-width: 0; box-sizing: border-box;
+  padding: 1.6rem 1.8rem 1.4rem; margin-top: .6rem;
+  background: var(--paper-2); transform: rotate(-1deg);
+  box-shadow: 0 1px 2px rgba(29,27,24,.18), 0 6px 14px -8px rgba(29,27,24,.3);
+  font-family: "DwInk", "Caveat", cursive; color: var(--ink);
+}
+.project-checklist::before {
+  content: ""; position: absolute; top: -.8rem; left: 50%; width: 6rem; height: 1.6rem;
+  transform: translateX(-50%) rotate(2deg); background: rgba(179,64,42,.22); box-shadow: 0 1px 1px rgba(29,27,24,.1);
+}
+.project-checklist h3, .project-checklist h4 {
+  margin: 0; font-family: "DwInk", "Caveat", cursive; font-weight: 400; text-transform: none; letter-spacing: 0; font-style: normal;
+}
+.project-checklist h3 { font-size: 2rem; line-height: 1.1; margin-bottom: .5rem; }
+.project-checklist h4 { font-size: 1.5rem; line-height: 1.1; color: var(--accent); margin: .6rem 0 .2rem; }
+.checklist { list-style: none; margin: 0; padding: 0; }
+.checklist li { display: flex; align-items: flex-start; gap: .6rem; font-size: 1.35rem; line-height: 1.3; padding: .12rem 0; }
+.checklist a { color: inherit; text-decoration: underline dotted var(--accent); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.checklist a:hover { color: var(--accent); }
+.checklist a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.check-box {
+  flex: none; width: 1.3rem; height: 1.3rem; margin-top: .15rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3402a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 3.6 C9 2.8 15 3.4 20.2 3.2 C20.6 8 20.3 14 20.5 20.3 C15 20.9 9 20.4 3.6 20.6 C3.2 15 3.8 9 4 3.6 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.is-done .check-box { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3402a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 3.6 C9 2.8 15 3.4 20.2 3.2 C20.6 8 20.3 14 20.5 20.3 C15 20.9 9 20.4 3.6 20.6 C3.2 15 3.8 9 4 3.6 Z'/%3E%3Cpath d='M7 12.5 C9 14.5 10.2 16 11.2 17.5 C14 11 17.5 6.5 22 3' stroke-width='2.2'/%3E%3C/svg%3E"); }
+.is-done .check-text {
+  color: var(--graphite);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6 C20 3 45 7.5 70 4.5 S92 4 100 5' fill='none' stroke='%23b3402a' stroke-width='1.8' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 58% / 100% .4em no-repeat;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+@media (min-width: 1201px) {
+  .contact-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: 3rem; align-items: start; max-width: none; }
+}
+@media (max-width: 1200px) {
+  .contact-content { max-width: 100%; }
+  .project-checklist { width: 100%; max-width: 30rem; }
+}
+/* desktop: lay the two lists side by side so the page fits without scrolling */
+@media (min-width: 1201px) {
+  .contact-content { grid-template-columns: minmax(0, 1fr) minmax(0, 34rem); gap: 2rem; }
+  .contact-info h3 { font-size: 2.4rem; margin-bottom: .8rem; }
+  .contact-info p { margin-bottom: 1rem; }
+  .contact-main { gap: 1.2rem; }
+  #book .section-title { margin-bottom: 1.5rem; }
+  .project-checklist { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 1.4rem; padding: 1.2rem 1.4rem 1rem; margin-top: 0; }
+  .project-checklist h3 { grid-column: 1 / -1; font-size: 1.7rem; margin-bottom: .1rem; }
+  .project-checklist h4 { margin-top: .2rem; }
+  .checklist li { font-size: 1.15rem; padding: .08rem 0; }
+}
