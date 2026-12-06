@@ -295,10 +295,11 @@
 
 @media (min-width: 1201px) {
   #about .section-inner { font-size: clamp(14px, min(1.25vw, calc(100vh / 55)), 34px); max-width: 112em; padding: 0 3.5em; }
-  #page-about #about { padding-top: .6em !important; padding-bottom: .6em !important; }
-  #book #about .section-title { margin-bottom: .6em; padding-top: .2em; }
-  #about .section-title .folio { margin-bottom: .5em; font-size: .8em; }
-  #about .section-title h2 { font-size: 2.9em; }
+  /* Heading block matches What I Build / What's Next (same top space, folio, title size) */
+  #page-about #about { padding-top: 2.5rem !important; padding-bottom: .6em !important; }
+  #book #about .section-title { margin-bottom: min(4rem, 6vh); padding-top: 20px; }
+  #about .section-title .folio { margin-bottom: 20px; font-size: 0.8rem; }
+  #about .section-title h2 { font-size: clamp(2.8rem, 7vw, 5rem); }
   #about .resume-layout { grid-template-columns: 1fr 1.08fr; gap: 3.5em; align-items: stretch; }
   #about .resume-left, #about .resume-right { display: flex; flex-direction: column; }
   #about .resume-intro-title { font-size: 2em; margin-bottom: .15em; }
@@ -440,6 +441,6 @@
 }
 @media (min-width: 1201px) {
   #about .resume-intro-sub { margin-bottom: .5em; }
-  #about .resume-intro-p { margin-bottom: .5em; }
-  #about .resume-edu-block { margin-top: .1em; }
+  #about .resume-intro-p { margin-bottom: 1.4em; }
+  #about .resume-edu-block { margin-top: 1.4em; }
 }
