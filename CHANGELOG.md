@@ -86,3 +86,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Section title conflicting CSS rules resolved — all three sections now render consistently
 
 
+## [3.0.0] - 2026-12-06
+
+### Added
+- Sketchbook redesign: cream paper, spiral binding across the top
+- Desktop page turns between sections (nav, scroll, keyboard, back button)
+- "Digital Doodles" title in custom DwInk font
+- Hand-drawn CODER/CREATOR callout arrows on hero
+- Stick woman in desktop nav: follows mouse, points at links
+- Stick woman intro: wave then hand on hip (Creator), jump with ta-da (Developer)
+- Stick woman second pose right of "What's Next" after all links are hovered
+- Purse redrawn as a handbag
+- Who I Am: handwritten skill note cards, hand-drawn doodles
+- Who I Am: circled main skills with "at work" / "for fun" key
+- Who I Am: "Learning lately" note
+- Project checklist (done / up next) projects
+- Custom handwritten DwInk font
+- Hero caption
+
+### Changed
+- Accent color changed from blue to red (#b3402a)
+- Creator Mode hero uses original transparent pastel portrait (unaltered)
+- Mobile hero uses transparent pastel drawn portrait half 
+- Projects shown as taped plates instead of boxed cards
+- Job descriptions shortened to one line (full bullets kept as comments)
+- Who I Am: summary rewritten as frontend-focused full stack
+- Who I Am: slogan shortened to one line
+- What's Next: contact section centered and enlarged
+- Desktop layout scales for Mac and Windows laptops and desktops
+- Logo is red and links to the home page
+- Walker divider hidden on desktop
+
+### Removed
+- Developer Mode toggle (commented out until the Blender 3D portrait is ready)
+- Old index-old.html
+
+### Fixed
+- No scrollbar on the social battery loading screen
+- Logo link not going to the home page
+- Logo turning black from global link color
+- Stick woman covering nav text
+- Stick woman pointing with the purse hand
+- Digital illustration image not filling its plate
