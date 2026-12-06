@@ -213,11 +213,43 @@
     align-self: end;
     justify-self: center;
   }
-  #desktopHero #hero .legend-row { padding-bottom: calc(var(--u) * 28); }
+  /* hand-drawn callouts: placed from the portrait box (centered, --pw x --ph, shirt on the hero's bottom edge) */
+  #desktopHero #hero { position: relative; }
+  #desktopHero #hero .legend-row {
+    position: absolute;
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+    top: calc(var(--ph) * .33);
+    padding: 0;
+    white-space: nowrap;
+  }
+  #desktopHero #hero .legend-row:first-child { right: calc(50% + var(--pw) * .56); }
+  #desktopHero #hero .legend-row:last-child { left: calc(50% + var(--pw) * .56); }
+  #desktopHero #hero .legend dt { font-family: "DwInk", "Caveat", cursive; font-size: max(1.1rem, calc(var(--u) * 24)); letter-spacing: .08em; }
   #desktopHero #hero .legend dd { font-size: max(1.3rem, calc(var(--u) * 28)); }
-  #desktopHero #hero .legend-row::after { bottom: calc(var(--u) * 14); }
-  #desktopHero #hero .legend-row:first-child::after { right: calc(-1 * (var(--cg) + var(--pw) * .25)); width: calc(var(--pw) * .25); }
-  #desktopHero #hero .legend-row:last-child::after { left: calc(-1 * (var(--cg) + var(--pw) * .25)); width: calc(var(--pw) * .25 + var(--cg) - 4px); }
+  #desktopHero #hero .legend-row::after { display: none; }
+  #desktopHero #hero .callout-arrow {
+    display: block;
+    position: absolute;
+    top: calc(var(--ph) * .43);
+    width: calc(var(--pw) * .5);
+    height: calc(var(--pw) * .3);
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+    pointer-events: none;
+  }
+  #desktopHero #hero .callout-arrow-coder { left: calc(50% - var(--pw) * .75); }
+  #desktopHero #hero .callout-arrow-creator { left: calc(50% + var(--pw) * .25); }
+  @media (prefers-reduced-motion: no-preference) {
+    #desktopHero #hero .callout-arrow path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: doodle-draw .8s ease-out 1.2s forwards; }
+    #desktopHero #hero .callout-arrow path + path { animation-delay: 1.9s; animation-duration: .3s; }
+    #desktopHero #hero .callout-arrow-creator path { animation-delay: 1.5s; }
+    #desktopHero #hero .callout-arrow-creator path + path { animation-delay: 2.2s; }
+  }
   #desktopHero #hero .sketch-note { padding-bottom: calc(var(--u) * 24); }
   #desktopHero .signature { font-size: max(1.8rem, calc(var(--u) * 44)); }
   #about, #deployments, #contact { padding: 2.5rem 0 2.5rem !important; background: transparent; }
@@ -229,6 +261,8 @@
   .page.is-turned { transform: none; opacity: 0; transition: opacity .25s ease, visibility 0s .25s; }
 }
 
+/* hero callout arrows are desktop-only */
+.callout-arrow { display: none; }
 /* ---- Who I Am: sketchbook notes + doodles ---- */
 #about .doodle { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible; pointer-events: none; }
 #about .doodle path { vector-effect: non-scaling-stroke; }
