@@ -225,16 +225,19 @@
   }
   #desktopHero #hero .legend-row:first-child { right: calc(50% + var(--pw) * .56); }
   #desktopHero #hero .legend-row:last-child { left: calc(50% + var(--pw) * .56); }
-  #desktopHero #hero .legend dt { font-family: "DwInk", "Caveat", cursive; font-size: max(2.2rem, calc(var(--u) * 52)); letter-spacing: .08em; }
-  #desktopHero #hero .legend dd { font-size: max(1.95rem, calc(var(--u) * 42)); padding-left: 0; }
+  #desktopHero #hero .legend dt { font-family: "DwInk", "Caveat", cursive; font-size: max(1.4rem, calc(var(--u) * 32)); letter-spacing: .08em; }
+  #desktopHero #hero .legend dd { font-size: max(1.45rem, calc(var(--u) * 30)); padding-left: 0; }
   #desktopHero #hero .legend .swatch { width: .85em; height: .85em; }
   #desktopHero #hero .legend-row::after { display: none; }
+  /* arrows hang off the end of each tagline (inline anchor) so they stay attached at any size / after the font loads */
+  #desktopHero #hero .callout-end { position: relative; display: inline-block; width: 0; height: 0; }
   #desktopHero #hero .callout-arrow {
     display: block;
     position: absolute;
-    top: calc(var(--ph) * .43);
-    width: calc(var(--pw) * .5);
-    height: calc(var(--pw) * .3);
+    left: -.45em;
+    top: .3em;
+    width: calc(var(--ph) * .2);
+    height: calc(var(--ph) * .25);
     fill: none;
     stroke: var(--accent);
     stroke-width: 1.3;
@@ -243,8 +246,7 @@
     overflow: visible;
     pointer-events: none;
   }
-  #desktopHero #hero .callout-arrow-coder { left: calc(50% - var(--pw) * .75); }
-  #desktopHero #hero .callout-arrow-creator { left: calc(50% + var(--pw) * .25); }
+  #desktopHero #hero .callout-arrow-creator { left: calc(.6em - var(--ph) * .2); }
   @media (prefers-reduced-motion: no-preference) {
     #desktopHero #hero .callout-arrow path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: doodle-draw .8s ease-out 1.2s forwards; }
     #desktopHero #hero .callout-arrow path + path { animation-delay: 1.9s; animation-duration: .3s; }
