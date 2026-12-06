@@ -219,14 +219,15 @@
     position: absolute;
     grid-column: 1 / -1;
     grid-row: 1 / -1;
-    top: calc(var(--ph) * .33);
+    top: calc(var(--ph) * .24);
     padding: 0;
     white-space: nowrap;
   }
   #desktopHero #hero .legend-row:first-child { right: calc(50% + var(--pw) * .56); }
   #desktopHero #hero .legend-row:last-child { left: calc(50% + var(--pw) * .56); }
-  #desktopHero #hero .legend dt { font-family: "DwInk", "Caveat", cursive; font-size: max(1.1rem, calc(var(--u) * 24)); letter-spacing: .08em; }
-  #desktopHero #hero .legend dd { font-size: max(1.3rem, calc(var(--u) * 28)); }
+  #desktopHero #hero .legend dt { font-family: "DwInk", "Caveat", cursive; font-size: max(2.2rem, calc(var(--u) * 52)); letter-spacing: .08em; }
+  #desktopHero #hero .legend dd { font-size: max(1.95rem, calc(var(--u) * 42)); padding-left: 0; }
+  #desktopHero #hero .legend .swatch { width: .85em; height: .85em; }
   #desktopHero #hero .legend-row::after { display: none; }
   #desktopHero #hero .callout-arrow {
     display: block;
