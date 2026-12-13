@@ -8,8 +8,10 @@
   --desk: #d9d0bb;
   --band-h: 44px;         /* punched-hole band at the top of every sheet */
   --paper-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  /* page edge sits at y=10, hole centre at y=27 */
-  --coil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='46' viewBox='0 0 28 46'%3E%3Cpath d='M8 5 C 9 14 12 22 16 29' fill='none' stroke='%23222' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M8 5 C 9 14 12 22 16 29' fill='none' stroke='%23c9cbd0' stroke-width='1.2' stroke-linecap='round' transform='translate(-.6 0)'/%3E%3Cpath d='M8 5 C 7 1 18 -1 21 4' fill='none' stroke='%23222' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M16 29 C 17 32 20 33 22 31' fill='none' stroke='%23111' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* page edge sits at y=10, hole centre at (15, 27): the wire ends right in the hole's centre,
+     so it looks like it goes through the paper.
+     translate(1.5 0) slides every hook 1.5px right to sit centred in its hole */
+  --coil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='46' viewBox='0 0 28 46'%3E%3Cg transform='translate(1.5 0)'%3E%3Cpath d='M8 5 C 9 13 12 20 15 27' fill='none' stroke='%23222' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M8 5 C 9 13 12 20 15 27' fill='none' stroke='%23c9cbd0' stroke-width='1.2' stroke-linecap='round' transform='translate(-.6 0)'/%3E%3Cpath d='M8 5 C 7 1 18 -1 21 4' fill='none' stroke='%23222' stroke-width='2.4' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
   --holes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='44' viewBox='0 0 28 44'%3E%3Ccircle cx='15' cy='17' r='5.4' fill='%23574f41' fill-opacity='.8'/%3E%3Ccircle cx='15' cy='17' r='5.4' fill='none' stroke='%23000' stroke-opacity='.25'/%3E%3Cpath d='M10.4 19.5 A5.4 5.4 0 0 0 19.6 19.5' fill='none' stroke='%23fff' stroke-opacity='.35'/%3E%3C/svg%3E");
 }
 .sr-only {
@@ -29,7 +31,39 @@
   background: var(--paper-tex) 0 0 / 240px 240px, var(--paper);
 }
 .page-face:focus { outline: none; }
-.page-face:focus-visible { outline: 2px solid var(--accent); outline-offset: -6px; }
+.page-face:focus-visible { outline: none; } /* the red page border below replaces the old focus ring */
+/* RED PAGE BORDER (desktop and mobile)
+   A frame laid on top of each sheet, below the punched-hole strip. It's on .page (which
+   doesn't scroll), not on .page-face (which does), so the line stays put while you scroll.
+   - border: a 6px strip of paper color that covers anything scrolling past the line,
+     so content stops at the line like ink at the edge of a real page
+   - background: the 2px red lines on the left, right and bottom, just inside that strip
+     (no top line on purpose; the punched-hole strip is the top of the page)
+   - backface-visibility + translateZ: it sits on the FRONT of the sheet, so it hides
+     when the sheet flips over, just like the content does */
+.page::after {
+  content: "";
+  position: absolute;
+  top: var(--band-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 6px solid var(--paper);
+  border-top-width: 0;  /* no strip or line at the top */
+  border-radius: inherit; /* follows the sheet's rounded corners on mobile */
+  /* three 2px red lines: left edge, right edge, bottom edge */
+  background:
+    linear-gradient(var(--accent), var(--accent)) left   / 2px 100% no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right  / 2px 100% no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom / 100% 2px no-repeat;
+  background-origin: padding-box; /* the lines sit inside the paper strip, not on it */
+  background-clip: padding-box;
+  pointer-events: none; /* clicks and scrolling go through to the page */
+  z-index: 6;           /* above the content and the hole strip (z-index 5) */
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(1px);
+}
 /* punched holes */
 .page-face::before {
   content: "";
@@ -481,3 +515,56 @@
   #about .resume-intro-p { margin-bottom: 1.4em; }
   #about .resume-edu-block { margin-top: 1.4em; }
 }
+
+/* Desktop: scale the content of Who I Am, What I Build and What's Next down 15%.
+   zoom shrinks everything inside (headings, text, cards, doodles) evenly.
+   The hero and nav are not affected. Change .85 to adjust. */
+@media (min-width: 1201px) {
+  #about .section-inner,
+  #deployments .section-inner,
+  #contact .section-inner { zoom: .85; }
+}
+
+/* Desktop: Who I Am, What I Build and What's Next share the same page frame:
+   same width, same side padding, same top line, folio (02/03/04) and title placement. */
+@media (min-width: 1201px) {
+  #book #about .section-inner,
+  #book #deployments .section-inner,
+  #book #contact .section-inner {
+    max-width: 92rem;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+  #book #about .section-title,
+  #book #deployments .section-title,
+  #book #contact .section-title {
+    margin: 0 0 min(4rem, 6vh);
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+  }
+  #book #about .section-title .folio,
+  #book #deployments .section-title .folio,
+  #book #contact .section-title .folio {
+    margin: 0 0 20px;
+    font-size: .8rem;
+    letter-spacing: .12em;
+  }
+  #book #about .section-title h2,
+  #book #deployments .section-title h2,
+  #book #contact .section-title h2 {
+    margin: 0;
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    line-height: 1.05;
+  }
+  #page-about #about,
+  #page-deployments #deployments,
+  #page-contact #contact { padding-top: 2.5rem !important; }
+
+  /* house + street: sit a little higher in the desktop nav */
+  #desktopNav .logo a { top: -6px; }
+}
+
+/* styles loaded: show the page (hidden by the inline style in index.html <head>) */
+body { visibility: visible; }

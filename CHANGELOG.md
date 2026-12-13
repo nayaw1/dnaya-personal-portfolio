@@ -128,3 +128,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stick woman covering nav text
 - Stick woman pointing with the purse hand
 - Digital illustration image not filling its plate
+
+## [4.0.0] - 2026-12-13
+
+### Added
+- Mobile notebook: sections are sheets you flip like a notepad, with one spiral across the top
+- Refreshing the page opens the notebook to the cover
+- Hand-drawn house logo (desktop and mobile) and star doodle
+- Mobile: stick woman stands next to the house, with a pose for each page (wave, hands on hips, stacking blocks, ta-da)
+- Mobile: hand-drawn street and bushes under the house and stick woman
+- Red page border on the left, right and bottom of every sheet; content stops at the line like a real page
+- Added the mobile hamburger nav back  the correct way 
+
+### Changed
+- Mobile hero: the photo fills the page and always shows the whole half face, with no fade
+- Mobile hero: "Digital Doodles" title is 25% bigger, centered beside the face at eye level, with more room above the caption
+- Mobile: Who I Am, What I Build and What's Next are zoomed out to 70% so more fits on screen
+- Mobile: house, stick woman and street sit on one shared ground line
+- Mobile: hamburger lines moved down to line up with the ground
+- Spiral hooks now end inside the punched holes (desktop and mobile)
+
+### Removed
+- Mobile walker dividers between sections
+- Red focus ring around the active sheet (replaced by the page border)
+- Removed dead code from my project 
+
+### Fixed
+- Blank strip under the mobile hero photo caused by the iPhone Safari toolbar
+- Stick woman animations not playing in Safari
+- House floating above the street in Safari

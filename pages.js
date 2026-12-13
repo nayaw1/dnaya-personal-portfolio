@@ -1,14 +1,19 @@
-// Sketchbook page turning (desktop, >1200px). Small screens keep normal scrolling.
+// Sketchbook page turning. Runs on desktop (>1200px) AND on mobile, where the same sheets
+// become a "mini notebook" (styles in mobilebook.css).
 // Pages are stacked sheets (.page). Pages before the current one are "turned" (flipped up over
-// the top binding). Nav links, wheel, keyboard and history all go through goTo().
+// the top binding). Nav links, wheel, keyboard, touch swipes and history all go through goTo().
 (function () {
   const book = document.getElementById('book');
   if (!book) return;
   const pages = Array.from(book.querySelectorAll('.page'));
   const faces = pages.map((p) => p.querySelector('.page-face'));
-  const links = Array.from(document.querySelectorAll('#desktopNav .navLinks a'));
+  // desktop nav links + the mobile hamburger menu links (both get aria-current on the open page)
+  const links = Array.from(document.querySelectorAll('#desktopNav .navLinks a, #mobileMenu a'));
   const status = document.getElementById('pageStatus');
-  const desktop = window.matchMedia('(min-width: 1201px)');
+  // "Is the flip-book on?" It used to be desktop only ('(min-width: 1201px)').
+  // Now it's on for every screen size, so the query is 'all'. To turn the mobile
+  // notebook off again, put '(min-width: 1201px)' back here.
+  const bookMode = window.matchMedia('all');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const FLIP_MS = () => (reduced.matches ? 260 : 950);
   const STAGGER_MS = 200;
@@ -51,12 +56,12 @@
   function enable() {
     pages.forEach((p) => { p.classList.remove('is-turned'); p.style.zIndex = ''; p.removeAttribute('inert'); p.removeAttribute('aria-hidden'); });
     links.forEach((a) => a.removeAttribute('aria-current'));
-    if (desktop.matches) layout();
+    if (bookMode.matches) layout();
   }
 
   function goTo(target, opts) {
     opts = opts || {};
-    if (!desktop.matches || target < 0 || target >= pages.length) return;
+    if (!bookMode.matches || target < 0 || target >= pages.length) return;
     if (busy) { queued = { target, opts }; return; }
     if (target === current) {
       if (opts.focus) faces[current].focus({ preventScroll: true });
@@ -69,6 +74,7 @@
     faces[target].scrollTop = 0;
     if (opts.reveal) faces[target].scrollTop = revealTop(faces[target], opts.reveal);
     current = target;
+    announcePage();
     // inert / z-order switch right away; the CSS transition animates the flip
     pages.forEach((p, i) => {
       if (i === current) p.removeAttribute('inert'); else p.setAttribute('inert', '');
@@ -101,6 +107,12 @@
       if (queued) { const q = queued; queued = null; goTo(q.target, q.opts); }
     }, FLIP_MS() + (steps - 1) * (reduced.matches ? 0 : STAGGER_MS) + 60);
   }
+  // Tell the rest of the site which page is open now (script.js uses this to
+  // change the stick woman's pose). Listen with:
+  //   document.addEventListener('pagechange', (e) => e.detail.page)
+  function announcePage() {
+    document.dispatchEvent(new CustomEvent('pagechange', { detail: { page: current } }));
+  }
   function layoutLinks() {
     links.forEach((a) => {
       if (pageFromHash(a.getAttribute('href')) === current) a.setAttribute('aria-current', 'page');
@@ -111,7 +123,7 @@
   // nav links (and any other in-page #links)
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href^="#"]');
-    if (!a || !desktop.matches) return;
+    if (!a || !bookMode.matches) return;
     const i = pageFromHash(a.getAttribute('href'));
     if (i < 0) return;
     e.preventDefault();
@@ -133,7 +145,7 @@
     return f.scrollTop <= 0;
   }
   function blocked(e) {
-    return !desktop.matches || document.querySelector('dialog[open]') ||
+    return !bookMode.matches || document.querySelector('dialog[open]') ||
       (document.getElementById('gameLayer') && getComputedStyle(document.getElementById('gameLayer')).display !== 'none') ||
       document.getElementById('preloader');
   }
@@ -159,6 +171,39 @@
     }
   }, { passive: false });
 
+  // ---- touch: swipe up / down to turn pages (the mobile mini notebook) ----
+  // How it works:
+  //  1. touchstart: remember where the finger went down, and whether the page was
+  //     ALREADY scrolled to its top or bottom edge at that moment.
+  //  2. touchend: measure how far the finger moved.
+  //  3. A long enough swipe UP that started at the bottom edge  -> next page.
+  //     A long enough swipe DOWN that started at the top edge   -> previous page.
+  // Requiring the swipe to START at the edge means a swipe that is only scrolling
+  // the page won't also flip it the moment it hits the end.
+  const SWIPE_MIN_PX = 60; // how far the finger has to travel to count as a swipe
+  let touchStartX = 0;
+  let touchStartY = null; // null = no swipe we care about is in progress
+  let startedAtTop = false;
+  let startedAtBottom = false;
+  book.addEventListener('touchstart', (e) => {
+    if (blocked(e) || e.touches.length !== 1) { touchStartY = null; return; }
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    startedAtTop = edge(-1);
+    startedAtBottom = edge(1);
+  }, { passive: true });
+  book.addEventListener('touchend', (e) => {
+    if (touchStartY === null || busy) return;
+    const touch = e.changedTouches[0];
+    const movedUp = touchStartY - touch.clientY;   // positive = finger moved up the screen
+    const movedSideways = touch.clientX - touchStartX;
+    touchStartY = null;
+    if (Math.abs(movedSideways) > Math.abs(movedUp)) return; // mostly sideways: not a page turn
+    if (movedUp > SWIPE_MIN_PX && startedAtBottom) goTo(current + 1);
+    else if (movedUp < -SWIPE_MIN_PX && startedAtTop) goTo(current - 1);
+  });
+  book.addEventListener('touchcancel', () => { touchStartY = null; });
+
   window.addEventListener('keydown', (e) => {
     if (blocked(e) || e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target;
@@ -183,19 +228,25 @@
     f.scrollBy({ top: dy, behavior: reduced.matches ? 'auto' : 'smooth' });
   });
 
-  // initial page from a deep link
-  const startHash = window.__initialHash || location.hash;
+  // Which page to open first.
+  // - A link like yoursite.com/#contact opens straight to that page.
+  // - But a REFRESH always goes back to the cover (page 0), on every screen size.
+  //   The browser tells us how the page was loaded: 'reload' means the user hit refresh.
+  const navEntry = performance.getEntriesByType('navigation')[0];
+  const isRefresh = navEntry && navEntry.type === 'reload';
+  const startHash = isRefresh ? '' : (window.__initialHash || location.hash);
   const start = pageFromHash(startHash);
-  if (start > 0 && desktop.matches) current = start;
+  if (start > 0 && bookMode.matches) current = start;
   enable();
+  announcePage();
   // script.js strips the hash on load; put the current page's hash back
   window.addEventListener('load', () => {
-    if (!desktop.matches) return;
+    if (!bookMode.matches) return;
     setTimeout(() => {
       const h = hashFor(current);
       if (current > 0 && location.hash !== h) history.replaceState({ page: current }, '', h);
     }, 0);
   });
-  desktop.addEventListener('change', enable);
+  bookMode.addEventListener('change', enable);
   window.__book = { goTo, get current() { return current; } };
 })();

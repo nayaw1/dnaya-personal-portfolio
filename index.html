@@ -5,14 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>DIGITAL DOODLES</title>
   <link rel="icon" type="image/x-icon" href="/assets/favicon.ico"/>
+  <!-- Prevents a flash of unstyled page (white screen + giant black house) while the CSS files load.
+       The page stays hidden on paper color until sketchbook.css / mobilebook.css show it. -->
+  <style>html { background: #f1ebdd; } body { visibility: hidden; }</style>
   <link rel="stylesheet" href="mobilestyles.css"/>
   <link rel="stylesheet" href="styles.css"/>
 
   <link rel="stylesheet" href="mediaqueries.css"/>
   <link rel="stylesheet" href="sketchbook.css"/>
+  <link rel="stylesheet" href="mobilebook.css"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 
+  <!-- ============ MOBILE JOYSTICK ============ -->
   <style>
     #gameLayer {
       position: fixed; inset: 0; display: none;
@@ -42,7 +47,6 @@
       user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; position: relative; z-index: 10051;
     }
     .ctrlBtn:active, .ctrlBtn.is-pressed { transform: scale(0.95); background: rgba(255,255,255,0.28); }
-    @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } }
     #desktopLegend {
       position: fixed; bottom: 24px; left: 24px; z-index: 10001;
       background: rgba(17, 24, 39, 0.9); border: 1px solid rgba(255, 255, 255, 0.2);
@@ -57,12 +61,12 @@
     @media (max-width: 1200px) {
       #desktopHero { display: none !important; }
       #hero { display: none !important; }
-      .heroText { display: none !important; }
     }
   </style>
 </head>
 
 <body>
+  <!-- Battery SVG-->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <filter id="pencilTone" color-interpolation-filters="sRGB">
       <feColorMatrix type="matrix" values="0.33 0.59 0.11 0 0  0.33 0.59 0.11 0 0  0.33 0.59 0.11 0 0  0 0 0 1 0"/>
@@ -82,7 +86,7 @@
       </feComponentTransfer>
     </filter>
   </svg>
-  <!-- LOADING SCREEN -->
+  <!-- Loading Screen Battery -->
   <div id="preloader" aria-live="polite">
     <div class="preloader-content">
       <div class="battery">
@@ -99,12 +103,21 @@
     </div>
   </div>
 
-  <!--(desktop) NAVIGATION -->
-  <nav id="desktopNav">
-    <div class="logo"><a href="#hero">DW</a></div>
-    <!-- STICK WOMAN -->
-    <div class="walker" id="walker">
+ <!-- ============ DESKTOP HEADER ============ -->
 
+  <!-- Home Button: a doodled house that takes you to the cover page -->
+  <nav id="desktopNav">
+    <div class="logo">
+      <a href="#hero" aria-label="Home">
+        <svg class="homeHouse" viewBox="12 70 458 409" aria-hidden="true" focusable="false"><path d="M24.2,284.43c74.76-68.58,149.51-137.16,215.55-202.33c72.71,63.86,145.42,127.73,218.13,191.59"/><path d="M110.14,224.33c1.31,80.96,2.62,161.91,3.94,242.87c91.2-1.4,182.4-2.8,273.6-4.19"/><path d="M388.58,236.32c2.22,75.89,4.43,151.77,6.65,227.66"/><path d="M197.28,461.47c-0.42-53.97-0.83-107.93-4.41-158.56c34.78-0.28,69.56-0.55,100.58,2.35 c1.9,52.28,3.8,104.56,5.7,156.84"/><path d="M221.41,366.46c6.37-0.13,11.27,7.92,8.23,13.52c-3.04,5.6-12.47,5.86-15.82,0.44S214.9,366.59,221.41,366.46z"/></svg>
+      
+        <!-- Street + Bushes under the house (desktop) -->
+        <svg class="groundDoodle" viewBox="34 272 458 64.7" aria-hidden="true" focusable="false"><path class="street" d="M41.35,336.16c147.3-0.19,294.6-0.37,441.9,1.18c0.13,0,0.27,0,0.4,0"/><path class="bush" d="M56.84,312.6c5.96,4.38,10.3,10.91,12.03,18.1c0.1-7.52,0.2-15.05,0.31-22.57"/><path class="bush" d="M69.2,330.78c0.65-7.54,5-14.66,11.37-18.74"/><path class="bush" d="M59.95,320.53c-1.18,3.09-4.74,5.08-7.99,4.44s-5.81-3.8-3.9-8.98c-4.16,0.41-8.2-3.45-8-7.62 c0.2-4.17,4.59-7.62,10.73-7.03c-2.89-1.95-3.3-6.68-0.79-9.1c2.51-2.42,7.21-1.85,9.07,1.1"/><path class="bush" d="M58.13,289.05c0.11-5.22,6.21-9.34,11.09-7.5c4.89,1.84,6.74,8.97,3.37,12.96"/><path class="bush" d="M75.01,288.65c4.16-2.23,10.02-0.22,11.94,4.09c1.92,4.31-0.51,10.01-4.95,11.61"/><path class="bush" d="M86.74,299.93c3.41-0.93,7.36,0.93,8.83,4.14c1.47,3.22,0.28,7.42-2.66,9.38"/><path class="bush" d="M74.59,320.94c3.03,3.58,8.76,4.48,12.75,2.02c3.99-2.47,5.73-8.01,3.87-12.31"/><path class="bush" d="M432.07,313.58c7.76,2.9,13.58,10.44,14.42,18.68c0.06-10.03,0.11-20.05,0.17-30.08"/><path class="bush" d="M447.39,332.06c0.99-9.43,7.13-18.15,15.66-22.28"/><path class="bush" d="M436.11,320.6c-0.38,2.81-2.75,5.23-5.55,5.66s-5.79-1.15-8.53-5.88c-4.39,1.3-9.55-1.76-10.53-6.22 c-0.98-4.47,2.44-9.4,7.53-9.88c-1.69-1.43-2.22-4.05-1.23-6.02s3.42-3.11,5.43-3.32c-2.7-4.61-0.76-11.31,3.99-13.76 s11.33-0.16,14.88,3.49c0.19-2.18,2.4-3.97,4.57-3.71c2.17,0.27,3.89,2.54,4.31,4.15c2.05-3.97,7.68-5.57,11.52-3.28 s5.1,8,3.65,10.58c2.27-2,6.24-1.57,8.03,0.88c1.78,2.45,0.98,6.36-1.63,7.91"/><path class="bush" d="M475.51,297.21c6.24,0.13,11.47,6.77,10.13,12.87c-1.34,6.1-8.88,9.94-14.6,7.44"/><path class="bush" d="M457.75,318.62c3.66,3.58,10.87,1.88,12.55-2.96"/></svg>
+      </a>
+    </div>
+
+    <!-- Stick Woman-->
+    <div class="walker" id="walker">
       <svg viewBox="0 0 64 64" width="64" height="64" stroke="white" stroke-width="3" fill="none">
         <g id="walkerBody">
           <!-- head -->
@@ -134,7 +147,7 @@
       </svg>
     </div>
     <div>
-      <!-- Navigation Options (desktop) -->
+      <!-- Navigation Options -->
       <ul class="navLinks">
         <li><a href="#about">Who I Am</a></li>
         <li><a href="#deployments">What I Build</a></li>
@@ -149,20 +162,75 @@
     -->
   </nav>
 
-  <!-- (mobile) HERO -->
+ <!-- ============ MOBILE HEADER ============ -->
   <nav id="hamburgerNav">
-    <div class="mobileLogo"><a href="#mobileHero">DW</a></div>
-    <!-- <div class="hamburgerMenu">
-      <div class="hamburgerIcon" onclick="toggleMenu()">
-        <span></span><span></span><span></span>
+    <!-- Home Button: a doodled house that takes you to the cover page -->
+    <div class="mobileLogo">
+      <a href="#mobileHero" aria-label="Home">
+        <svg class="homeHouse" viewBox="12 70 458 395" aria-hidden="true" focusable="false"><!-- Dnaya's house doodle (copied from assets/doodles/HouseDoodle.svg). Line color and thickness are set in CSS. --><path d="M24.2,284.43c74.76-68.58,149.51-137.16,215.55-202.33c72.71,63.86,145.42,127.73,218.13,191.59"/><path d="M110.14,224.33c1.31,80.96,2.62,161.91,3.94,242.87c91.2-1.4,182.4-2.8,273.6-4.19"/><path d="M388.58,236.32c2.22,75.89,4.43,151.77,6.65,227.66"/><path d="M197.28,461.47c-0.42-53.97-0.83-107.93-4.41-158.56c34.78-0.28,69.56-0.55,100.58,2.35 c1.9,52.28,3.8,104.56,5.7,156.84"/><path d="M221.41,366.46c6.37-0.13,11.27,7.92,8.23,13.52c-3.04,5.6-12.47,5.86-15.82,0.44S214.9,366.59,221.41,366.46z"/></svg>
+      </a>
+      <!-- Stick Woman: next to the house (mobile only) -->
+      <div class="navWoman" data-pose="wave" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="44" height="44" fill="none" stroke="currentColor"
+             stroke-width="2.6" stroke-linecap="round">
+          <!-- Shared: head, body, skirt -->
+          <circle cx="32" cy="10" r="6"/>
+          <line x1="32" y1="16" x2="32" y2="28"/>
+          <path d="M 32 28 L 26 34 L 38 34 Z" fill="currentColor" stroke-width="2"/>
+          <!-- Cover: waving hello -->
+          <g class="pose pose-wave">
+            <line x1="32" y1="20" x2="22" y2="30"/>
+            <!-- the waving arm: CSS swings it side to side from the shoulder -->
+            <polyline class="wave-arm" points="32,20 41,15 45,4"/>
+            <line x1="32" y1="34" x2="28" y2="50"/><line x1="32" y1="34" x2="36" y2="50"/>
+          </g>
+          <!-- Who I am: hands on hips -->
+          <g class="pose pose-hips">
+            <polyline points="32,18 19,25 29,30"/>
+            <polyline points="32,18 45,25 35,30"/>
+            <line x1="32" y1="34" x2="25" y2="50"/>
+            <!-- the tapping foot: CSS lifts this leg from the hip and puts it back down -->
+            <line class="tap-leg" x1="32" y1="34" x2="39" y2="50"/>
+          </g>
+          <!-- What I build: setting a block on top of a stack -->
+          <g class="pose pose-blocks">
+            <line x1="32" y1="20" x2="24" y2="30"/>
+            <!-- Arm + top box move together: she lowers the box onto the stack (see CSS) -->
+            <polyline class="build-arm" points="32,20 42,14 47,15"/>
+            <!-- Stack of separated boxes -->
+            <rect class="block" x="43" y="39" width="12" height="11"/>
+            <rect class="block" x="43" y="27" width="12" height="12"/>
+            <rect class="block held-block" x="44" y="9" width="10" height="10"/>
+            <line x1="32" y1="34" x2="28" y2="50"/><line x1="32" y1="34" x2="36" y2="50"/>
+          </g>
+          <!-- Menu open: ta-da, both arms up -->
+          <g class="pose pose-tada">
+            <line x1="32" y1="20" x2="20" y2="7"/>
+            <line x1="32" y1="20" x2="44" y2="7"/>
+            <line x1="32" y1="34" x2="25" y2="50"/><line x1="32" y1="34" x2="39" y2="50"/>
+          </g>
+        </svg>
       </div>
-      <div class="menuItems">
-        <li><a onclick="scrollToSection('about')">Who I Am</a></li>
-        <li><a onclick="scrollToSection('deployments')">What I Build</a></li>
-        <li><a onclick="scrollToSection('contact')">What's Next</a></li>
-      </div>
-    </div> -->
+      <!-- Street + Bushes: under the house and the stick woman -->
+      <svg class="groundDoodle" viewBox="34 272 458 64.7" aria-hidden="true" focusable="false"><path class="street" d="M41.35,336.16c147.3-0.19,294.6-0.37,441.9,1.18c0.13,0,0.27,0,0.4,0"/><path class="bush" d="M56.84,312.6c5.96,4.38,10.3,10.91,12.03,18.1c0.1-7.52,0.2-15.05,0.31-22.57"/><path class="bush" d="M69.2,330.78c0.65-7.54,5-14.66,11.37-18.74"/><path class="bush" d="M59.95,320.53c-1.18,3.09-4.74,5.08-7.99,4.44s-5.81-3.8-3.9-8.98c-4.16,0.41-8.2-3.45-8-7.62 c0.2-4.17,4.59-7.62,10.73-7.03c-2.89-1.95-3.3-6.68-0.79-9.1c2.51-2.42,7.21-1.85,9.07,1.1"/><path class="bush" d="M58.13,289.05c0.11-5.22,6.21-9.34,11.09-7.5c4.89,1.84,6.74,8.97,3.37,12.96"/><path class="bush" d="M75.01,288.65c4.16-2.23,10.02-0.22,11.94,4.09c1.92,4.31-0.51,10.01-4.95,11.61"/><path class="bush" d="M86.74,299.93c3.41-0.93,7.36,0.93,8.83,4.14c1.47,3.22,0.28,7.42-2.66,9.38"/><path class="bush" d="M74.59,320.94c3.03,3.58,8.76,4.48,12.75,2.02c3.99-2.47,5.73-8.01,3.87-12.31"/><path class="bush" d="M432.07,313.58c7.76,2.9,13.58,10.44,14.42,18.68c0.06-10.03,0.11-20.05,0.17-30.08"/><path class="bush" d="M447.39,332.06c0.99-9.43,7.13-18.15,15.66-22.28"/><path class="bush" d="M436.11,320.6c-0.38,2.81-2.75,5.23-5.55,5.66s-5.79-1.15-8.53-5.88c-4.39,1.3-9.55-1.76-10.53-6.22 c-0.98-4.47,2.44-9.4,7.53-9.88c-1.69-1.43-2.22-4.05-1.23-6.02s3.42-3.11,5.43-3.32c-2.7-4.61-0.76-11.31,3.99-13.76 s11.33-0.16,14.88,3.49c0.19-2.18,2.4-3.97,4.57-3.71c2.17,0.27,3.89,2.54,4.31,4.15c2.05-3.97,7.68-5.57,11.52-3.28 s5.1,8,3.65,10.58c2.27-2,6.24-1.57,8.03,0.88c1.78,2.45,0.98,6.36-1.63,7.91"/><path class="bush" d="M475.51,297.21c6.24,0.13,11.47,6.77,10.13,12.87c-1.34,6.1-8.88,9.94-14.6,7.44"/><path class="bush" d="M457.75,318.62c3.66,3.58,10.87,1.88,12.55-2.96"/></svg>
+    </div>
+    <div class="hamburgerMenu">
+      <!-- Nav Buttons: icon is drawn with the DwInk font: three "-" dashes stacked up (menu closed) and an "x" (menu open)-->
+      <button class="hamburgerIcon" type="button" onclick="toggleMenu()"
+              aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+        <span class="inkLines" aria-hidden="true"><span>-</span><span>-</span><span>-</span></span>
+        <span class="inkX" aria-hidden="true">x</span>
+      </button>
+      <!-- Nav Options -->
+      <ul class="menuItems" id="mobileMenu">
+        <li><a href="#about">Who I Am</a></li>
+        <li><a href="#deployments">What I Build</a></li>
+        <li><a href="#contact">What's Next</a></li>
+      </ul>
+    </div>
   </nav>
+
+ <!-- ============ SKETCHOBOOK ============ -->
 
   <!-- SKETCHBOOK: each .page is one sheet; script turns them over the top binding on desktop -->
   <main id="book">
@@ -206,10 +274,9 @@
   <div id="mobileHero">
     <section>
       <div class="mobileHeader">
-        <h1 class="mobileTitle">Dnaya Wilson</h1>
-        <h2 class="mobileSubtitle">Creative Developer</h2>
         <figure class="sketch-portrait">
-          <span class="hero-portrait"><img src="/assets/PastelMe2.png" alt="Self-portrait, half photograph and half stippled drawing of Dnaya Wilson smiling" width="1366" height="768" decoding="async"></span>
+          <h1 class="mobileTitle">DIGITAL<br>DOODLES</h1>
+          <span class="hero-portrait"><img src="/assets/PastelMe2Transparent.png" alt="Self-portrait, half photograph and half stippled drawing of Dnaya Wilson smiling" width="1366" height="768" decoding="async"></span>
           <div class="sketch-stage">
             <img src="/assets/DnayaInPastel.png" alt="Self-portrait, half photograph and half stippled drawing" width="1200" height="1600" decoding="async">
           </div>
@@ -222,7 +289,7 @@
             </p>
           </figcaption>
         </figure>
-        <dl class="legend">
+        <!--<dl class="legend">
           <div class="legend-row">
             <dt><span class="swatch swatch-ink" aria-hidden="true"></span><button id="mobileGameToggle">CODER</button></dt>
             <dd class="mobileP">code that clicks.</dd>
@@ -231,54 +298,17 @@
             <dt><span class="swatch swatch-hatch" aria-hidden="true"></span>CREATOR</dt>
             <dd class="mobileP">designs that captivate.</dd>
           </div>
-        </dl>
+        </dl> -->
       </div>
     </section>
   </div>
-  <!-- (mobile) WALKER DIVIDER 0: FRONTEND -->
-  <div class="walker-divider" id="walkerDivider0">
-    <span class="wd-skill" data-skill="HTML">HTML</span>
-    <span class="wd-skill" data-skill="JavaScript">JavaScript</span>
-    <span class="wd-skill" data-skill="Angular">Angular</span>
-    <span class="wd-skill" data-skill="TypeScript">TypeScript</span>
-    <span class="wd-skill" data-skill="CSS">CSS</span>
-    <div class="wd-walker" id="wdWalker0">
-      <svg viewBox="0 0 64 64" width="52" height="52" stroke="white" stroke-width="3" fill="none">
-        <g class="wd-body">
-          <circle cx="32" cy="10" r="6"/>
-          <line x1="32" y1="16" x2="32" y2="28"/>
-          <path d="M 32 28 L 26 34 L 38 34 Z" fill="white" stroke="white" stroke-width="2"/>
-          <line class="wd-arm-l" x1="32" y1="20" x2="22" y2="30"/>
-          <line class="wd-arm-r" x1="32" y1="20" x2="42" y2="30"/>
-          <g><rect x="40" y="30" width="7" height="6" rx="1.5" fill="none" stroke="white" stroke-width="2"/>
-          <path d="M 41.5 30 Q 43.5 27, 45.5 30" stroke="white" stroke-width="2" fill="none"/></g>
-          <line class="wd-leg-l" x1="32" y1="34" x2="28" y2="50"/>
-          <line class="wd-leg-r" x1="32" y1="34" x2="36" y2="50"/>
-        </g>
-      </svg>
-    </div>
-  </div>
-
-
-  <!-- SKILL RAIL (mobile) -->
-  <div class="skill-rail-wrap" #desktopRail>
-    <div class="skill-rail">
-      <span class="skill-item">HTML</span>
-      <span class="skill-item">CSS</span>
-      <span class="skill-item">JavaScript</span>
-      <span class="skill-item">TypeScript</span>
-      <span class="skill-item">Angular</span>
-      <span class="skill-item">Three.js</span>
-      <span class="skill-item">Motion</span>
-    </div>
-  </div>
-
 
     </div>
     <div class="page-back" aria-hidden="true"></div>
   </div>
 
-  <!-- ALL SECTIONS -->
+ <!-- ============ SECTIONS ============ -->
+
     <!-- ABOUT -->
   <div class="page" id="page-about" data-page="about" data-title="Who I Am">
     <div class="page-face" tabindex="-1" role="region" aria-label="Who I Am">
@@ -309,7 +339,7 @@
                 <div class="resume-item">
                   <div class="resume-item-header">
                     <span class="resume-role">Associate Software Developer</span>
-                    <span class="resume-date">Mar 2023 – Present</span>
+                    <span class="resume-date">Mar 2022 – Present</span>
                     <span class="doodle-current" aria-hidden="true">
                       <svg class="doodle" viewBox="0 0 60 36" focusable="false"><path pathLength="1" d="M56 30 C40 34 18 30 9 12"/><path pathLength="1" d="M3 20 L9 10 L17 17"/></svg>
                       <span class="doodle-note">current!</span>
@@ -353,7 +383,7 @@
             </div>
             <div class="resume-block resume-edu-block">
               <h3 class="resume-block-title">Education
-                <svg class="doodle doodle-star" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path pathLength="1" d="M20 4 L24 15 L36 15.5 L26.5 23 L30 35 L20 28 L10 35.5 L13.5 23.5 L4 16 L16 15 Z"/></svg>
+                <svg class="doodle doodle-star" viewBox="20 45 432 460" aria-hidden="true" focusable="false"><!-- Dnaya's star doodle (from assets/doodles/StarDoodle.svg). pathLength="1" lets the CSS "draw" each line in. --><path pathLength="1" d="M169.09,237.86c-10.29-56.06-7.85-114.42,7.08-169.43c2.11-7.79,8.99-14.07,16.93-15.47 c7.95-1.4,16.55,2.15,21.2,8.74c26.93,38.2,53.86,76.39,80.79,114.59"/><path pathLength="1" d="M283.92,184.79c46.05-20.27,97.13-28.99,147.3-25.14c12.11,0.93,19.66,17.45,12.44,27.21 c-28.17,38.09-60.18,73.33-95.39,105.02"/><path pathLength="1" d="M172.69,228.17c-49.67,8.98-97.56,27.73-140.13,54.86c-7.1,4.52-6.47,17.02,1.05,20.81 c49.53,24.96,103.35,41.38,158.37,48.31"/><path pathLength="1" d="M179.8,345.6c-9.15,45.98-8.78,93.84,1.08,139.68c1.47,6.82,7.64,12.36,14.58,13.08 c6.94,0.72,14.11-3.43,16.95-9.81c22.28-50.1,44.56-100.2,66.84-150.3"/><path pathLength="1" d="M264.53,344.05c42.08,35.7,90.5,63.91,142.31,82.91c9.95,3.65,21.85-7.04,19.29-17.32 c-11.24-45.15-30.36-88.33-56.23-127.01"/></svg>
               </h3>
               <div class="resume-edu">
                 <span class="resume-role">B.S. Information Technology</span>
@@ -431,43 +461,19 @@
             </aside>
             </div>
 
-
           </div>
         </div>
       </div>
     </section>
 
-    <!-- (mobile) WALKER DIVIDER 1: BACKEND -->
-    <div class="walker-divider" id="walkerDivider1">
-      <span class="wd-skill" data-skill="SQL">SQL</span>
-      <span class="wd-skill" data-skill="REST APIs">REST APIs</span>
-      <span class="wd-skill" data-skill="Node.js">Node.js</span>
-      <span class="wd-skill" data-skill="Linux">Linux</span>
-      <span class="wd-skill" data-skill="CI/CD">CI/CD</span>
-      <div class="wd-walker" id="wdWalker1">
-        <svg viewBox="0 0 64 64" width="52" height="52" stroke="white" stroke-width="3" fill="none">
-          <g class="wd-body">
-            <circle cx="32" cy="10" r="6"/>
-            <line x1="32" y1="16" x2="32" y2="28"/>
-            <path d="M 32 28 L 26 34 L 38 34 Z" fill="white" stroke="white" stroke-width="2"/>
-            <line class="wd-arm-l" x1="32" y1="20" x2="22" y2="30"/>
-            <line class="wd-arm-r" x1="32" y1="20" x2="42" y2="30"/>
-            <g><rect x="40" y="30" width="7" height="6" rx="1.5" fill="none" stroke="white" stroke-width="2"/>
-            <path d="M 41.5 30 Q 43.5 27, 45.5 30" stroke="white" stroke-width="2" fill="none"/></g>
-            <line class="wd-leg-l" x1="32" y1="34" x2="28" y2="50"/>
-            <line class="wd-leg-r" x1="32" y1="34" x2="36" y2="50"/>
-          </g>
-        </svg>
-      </div>
-    </div>
 
     </div>
     <div class="page-back" aria-hidden="true"></div>
   </div>
 
+  <!-- PROJECTS -->
   <div class="page" id="page-deployments" data-page="deployments" data-title="What I Build">
     <div class="page-face" tabindex="-1" role="region" aria-label="What I Build">
-    <!-- PROJECTS -->
     <section id="deployments">
       <div class="section-inner">
         <div class="section-title">
@@ -571,36 +577,13 @@
       </div>
     </section>
 
-    <!-- WALKER DIVIDER 2: CREATIVE -->
-    <div class="walker-divider" id="walkerDivider2">
-      <span class="wd-skill" data-skill="Three.js">Three.js</span>
-      <span class="wd-skill" data-skill="Motion">Motion</span>
-      <span class="wd-skill" data-skill="Photoshop">Photoshop</span>
-      <span class="wd-skill" data-skill="UI/UX">UI/UX</span>
-      <span class="wd-skill" data-skill="Illustrator">Illustrator</span>
-      <div class="wd-walker" id="wdWalker2">
-        <svg viewBox="0 0 64 64" width="52" height="52" stroke="white" stroke-width="3" fill="none">
-          <g class="wd-body">
-            <circle cx="32" cy="10" r="6"/>
-            <line x1="32" y1="16" x2="32" y2="28"/>
-            <path d="M 32 28 L 26 34 L 38 34 Z" fill="white" stroke="white" stroke-width="2"/>
-            <line class="wd-arm-l" x1="32" y1="20" x2="22" y2="30"/>
-            <line class="wd-arm-r" x1="32" y1="20" x2="42" y2="30"/>
-            <g><rect x="40" y="30" width="7" height="6" rx="1.5" fill="none" stroke="white" stroke-width="2"/>
-            <path d="M 41.5 30 Q 43.5 27, 45.5 30" stroke="white" stroke-width="2" fill="none"/></g>
-            <line class="wd-leg-l" x1="32" y1="34" x2="28" y2="50"/>
-            <line class="wd-leg-r" x1="32" y1="34" x2="36" y2="50"/>
-          </g>
-        </svg>
-      </div>
-    </div>
 
     </div>
     <div class="page-back" aria-hidden="true"></div>
   </div>
   <div class="page" id="page-contact" data-page="contact" data-title="What's Next">
     <div class="page-face" tabindex="-1" role="region" aria-label="What's Next">
-    <!-- CONTACT SECTION -->
+    <!-- CONTACT -->
     <section id="contact">
       <div class="section-inner">
         <div class="section-title">
@@ -637,6 +620,23 @@
               <span>Connect</span>
               <span class="button-arrow">→</span>
             </button>
+            <!-- STICK WOMAN BOW (mobile only). -->
+            <div class="bowWoman" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor"
+                   stroke-width="2.4" stroke-linecap="round">
+                <g class="bw-walker">
+                  <line class="bw-leg bw-leg-a" x1="32" y1="34" x2="28" y2="50"/>
+                  <line class="bw-leg bw-leg-b" x1="32" y1="34" x2="36" y2="50"/>
+                  <g class="bw-upper">
+                    <circle cx="32" cy="10" r="6"/>
+                    <line x1="32" y1="16" x2="32" y2="28"/>
+                    <line x1="32" y1="20" x2="24" y2="30"/>
+                    <line x1="32" y1="20" x2="40" y2="30"/>
+                  </g>
+                  <path d="M 32 28 L 26 34 L 38 34 Z" fill="currentColor" stroke-width="2"/>
+                </g>
+              </svg>
+            </div>
           </div>
         </div>
       </div>
@@ -689,12 +689,12 @@
     </dialog>
 
 
-  <!-- FOOTER -->
+   <!-- ============ FOOTER ============ -->
   <footer>
     <p>Copyright &#169; 2025 DNAYA WILSON. All Rights Reserved.</p>
   </footer>
 
-  <!-- GAME OVERLAY SECTION -->
+  <!-- ============ GAME OVERLAY ============ -->
   <button id="exitBtn" style="display: none;">Exit Game</button>
   <div id="desktopLegend">
     <h3>Controls</h3>
@@ -716,7 +716,7 @@
     <canvas id="gameCanvas" style="z-index: 9998;"></canvas>
   </div>
 
-  <!-- SCRIPT -->
+   <!-- ============ SCRIPTS ============ -->
   <script src="script.js"></script>
   <script src="pages.js"></script>
 
@@ -1351,85 +1351,6 @@ function bindMobileButtons() {
         goTo(restX());
       });
     });
-  </script>
-  <!-- SCRIPT #6 WALKER DIVIDERS -->
-  <script>
-    (function () {
-      const configs = [
-        { divider: document.getElementById('walkerDivider0'), walker: document.getElementById('wdWalker0') },
-        { divider: document.getElementById('walkerDivider1'), walker: document.getElementById('wdWalker1') },
-        { divider: document.getElementById('walkerDivider2'), walker: document.getElementById('wdWalker2') },
-      ];
-
-      configs.forEach(({ divider, walker }) => {
-        if (!divider || !walker) return;
-
-        const skills = Array.from(divider.querySelectorAll('.wd-skill'));
-        const legL = walker.querySelector('.wd-leg-l');
-        const legR = walker.querySelector('.wd-leg-r');
-        const armL = walker.querySelector('.wd-arm-l');
-        const armR = walker.querySelector('.wd-arm-r');
-        let walkCycle = 0;
-        let lastX = -60;
-
-        // position skills evenly, centered on their slot
-        function positionSkills() {
-          const w = divider.offsetWidth;
-          const padding = 24;
-          const usable = w - padding * 2;
-          skills.forEach((s, i) => {
-            const pos = padding + Math.round((usable / (skills.length - 1)) * i);
-            s.style.left = pos + 'px';
-          });
-        }
-        positionSkills();
-        window.addEventListener('resize', positionSkills);
-
-        function animateLegs(moving) {
-          if (!moving) {
-            legL.setAttribute('x2', 28); legR.setAttribute('x2', 36);
-            armL.setAttribute('x2', 22); armR.setAttribute('x2', 42);
-            return;
-          }
-          walkCycle += 0.18;
-          const s = Math.sin(walkCycle) * 10;
-          legL.setAttribute('x2', 28 + s);
-          legR.setAttribute('x2', 36 - s);
-          armL.setAttribute('x2', 22 - s * 0.5);
-          armR.setAttribute('x2', 42 + s * 0.5);
-        }
-
-        function checkCollisions(x, goingRight) {
-          skills.forEach(skill => {
-            const sx = parseInt(skill.style.left);
-            if (Math.abs(x - sx) < 32) {
-              skill.classList.add('wd-collecting');
-            } else if (!goingRight && x < sx - 50) {
-              skill.classList.remove('wd-collecting');
-            }
-          });
-        }
-
-        function update() {
-          const rect = divider.getBoundingClientRect();
-          const vh = window.innerHeight;
-          const progress = Math.min(1, Math.max(0, (vh - rect.top) / (vh + rect.height)));
-          const w = divider.offsetWidth;
-          const targetX = -60 + progress * (w + 120);
-          const moving = Math.abs(targetX - lastX) > 0.3;
-          const goingRight = targetX >= lastX;
-
-          walker.style.left = targetX + 'px';
-          walker.style.transform = goingRight ? 'scaleX(1)' : 'scaleX(-1)';
-          animateLegs(moving);
-          checkCollisions(targetX + 26, goingRight);
-          lastX = targetX;
-        }
-
-        window.addEventListener('scroll', update, { passive: true });
-        update();
-      });
-    })();
   </script>
 
 </body>

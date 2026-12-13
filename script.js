@@ -28,22 +28,68 @@
 })();
 
 
+// ---- MOBILE HAMBURGER MENU ----
+// The menu is open when .hamburgerMenu has the class "open". CSS does the rest:
+// it shows the list and swaps the DwInk dashes icon for the DwInk "x".
+function setMenuOpen(isOpen) {
+  const menu = document.querySelector('.hamburgerMenu');
+  const icon = document.querySelector('.hamburgerIcon');
+  if (!menu || !icon) return;
+  menu.classList.toggle('open', isOpen);
+  icon.classList.toggle('open', isOpen);
+  // tell screen readers whether the menu is open
+  icon.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  icon.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+  // the stick woman does "ta-da" while the menu is open (see updateNavWoman below)
+  menuIsOpen = isOpen;
+  updateNavWoman();
+}
 function toggleMenu() {
-    const menu = document.querySelector('.hamburgerMenu');
-    const icon = document.querySelector('.hamburgerIcon');
-    menu.classList.toggle('open');
-    icon.classList.toggle('open');
+  const menu = document.querySelector('.hamburgerMenu');
+  setMenuOpen(!menu.classList.contains('open'));
 }
 
-function scrollToSection(id) {
-  toggleMenu();
-  const el = document.getElementById(id);
-  if (!el) return;
-  setTimeout(() => {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, 100);
+// ---- STICK WOMAN (mobile) ----
+// One pose per page, in page order: cover, Who I Am, What I Build, What's Next.
+// "none" hides her in the header on What's Next, because there she walks in and bows instead.
+const PAGE_POSES = ['wave', 'hips', 'blocks', 'none'];
+let openPage = 0;          // which page is showing (pages.js tells us)
+let menuIsOpen = false;    // is the hamburger menu open?
+
+function updateNavWoman() {
+  const woman = document.querySelector('.navWoman');
+  if (!woman) return;
+  // menu open always wins: she does "ta-da"
+  woman.dataset.pose = menuIsOpen ? 'tada' : (PAGE_POSES[openPage] || 'wave');
 }
 
+// Restart the bow animation: take the class off, force the browser to notice, put it back.
+function playBow() {
+  const bow = document.querySelector('.bowWoman');
+  if (!bow) return;
+  bow.classList.remove('is-on');
+  void bow.offsetWidth; // "reflow" trick: makes the animation start over from the beginning
+  bow.classList.add('is-on');
+}
+
+// pages.js fires "pagechange" every time a page opens
+document.addEventListener('pagechange', (e) => {
+  openPage = e.detail.page;
+  updateNavWoman();
+  if (openPage === 3) playBow(); // 3 = What's Next, every time it opens
+});
+// Close the menu when: a link inside it is tapped (pages.js then flips to that page),
+// the user taps anywhere outside it, or presses Escape.
+document.addEventListener('click', (e) => {
+  const menu = document.querySelector('.hamburgerMenu');
+  if (!menu || !menu.classList.contains('open')) return;
+  const tappedLink = e.target.closest('#mobileMenu a');
+  const tappedOutside = !menu.contains(e.target);
+  if (tappedLink || tappedOutside) setMenuOpen(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') setMenuOpen(false);
+});
 //LOADING SCREEN LOGIC
 (() => {
     const overlay = document.getElementById('preloader');
@@ -73,6 +119,9 @@ function scrollToSection(id) {
           overlay.classList.add('hidden');
           setTimeout(() => {
             overlay.remove();
+            // a #contact link opens straight to What's Next, so her bow played behind
+            // the loading screen. Play it again now that people can see it.
+            if (openPage === 3) playBow();
             const mobileTitle = document.querySelector('.mobileTitle');
             if (mobileTitle) {
               mobileTitle.style.animation = 'none';
