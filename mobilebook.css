@@ -1,0 +1,424 @@
+/************* MOBILE MINI NOTEBOOK *************/
+/* Everything in this file is for small screens only (max-width: 1200px), so the
+   desktop sketchbook is not touched.
+
+   How the notebook works:
+   - #book is a fixed box between the mobile nav (top) and the footer (bottom).
+   - Every .page is stacked on top of the others inside it, like sheets in a pad.
+   - pages.js adds .is-turned to pages you've already read. That class rotates the
+     sheet 180deg around its TOP edge, so it flips up over the spiral like a notepad.
+   - Each sheet scrolls by itself (.page-face has overflow-y: auto). When you reach the
+     bottom of a sheet and swipe up again, pages.js flips to the next one. */
+
+@media (max-width: 1200px) {
+  :root {
+    --m-nav-h: 57px;      /* mobile nav: 56px + 1px border */
+    --m-foot-h: 30px;     /* copyright strip */
+    --m-gap: 10px;        /* desk showing around the notebook */
+    --m-page-top: 16px;   /* room above the sheets for the spiral */
+  }
+
+  /* the window itself never scrolls now; only the notebook sheets do */
+  html, body {
+    height: 100%;
+    overflow: hidden !important;
+    overscroll-behavior: none; /* stops pull-to-refresh fighting with page flips */
+  }
+
+  /* nav stays pinned at the top */
+  #hamburgerNav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+  }
+
+  /* ---- the notebook ---- */
+  #book {
+    position: fixed;
+    top: var(--m-nav-h);
+    bottom: var(--m-foot-h);
+    left: 0;
+    right: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--desk);
+    perspective: 1600px;      /* gives the flip its 3D depth */
+    perspective-origin: 50% 0;
+  }
+
+  /* one sheet of paper */
+  .page {
+    position: absolute;
+    top: var(--m-page-top);
+    left: var(--m-gap);
+    right: var(--m-gap);
+    bottom: var(--m-gap);
+    margin: 0;
+    border-radius: 3px 3px 10px 10px;
+    /* the extra offset shadows look like more sheets underneath */
+    box-shadow:
+      0 2px 0 -1px var(--paper-2),
+      0 4px 0 -2px #ddd4c1,
+      0 6px 14px -4px rgba(29,27,24,.35);
+    transform-origin: 50% 0;  /* flip around the top edge (the spiral) */
+    transform-style: preserve-3d;
+    transition: transform .95s cubic-bezier(.45, .05, .3, 1), visibility 0s;
+  }
+  .page::before { display: none; } /* old per-sheet coil; #spiral below replaces it */
+
+  /* a sheet you've already read: flipped up and out of the way */
+  .page.is-turned {
+    transform: rotateX(180deg);
+    visibility: hidden;
+    transition: transform .95s cubic-bezier(.45, .05, .3, 1), visibility 0s .95s;
+  }
+
+  /* front (.page-face) and back (.page-back) of the sheet */
+  .page-face,
+  .page-back {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .page-face {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .page-face::-webkit-scrollbar { display: none; }
+  /* the punched-hole strip stays at the top of the sheet while you scroll it */
+  .page-face::before {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin-bottom: 8px;
+  }
+  .page-back {
+    display: block;
+    transform: rotateX(180deg);
+    pointer-events: none;
+    background: var(--paper-tex) 0 0 / 240px 240px, var(--paper-2);
+  }
+  .page.is-flipping .page-face,
+  .page.is-flipping .page-back { box-shadow: 0 16px 30px -6px rgba(29,27,24,.45); }
+  .page.is-flipping { pointer-events: none; }
+
+  /* the wire spiral, drawn once across the top of the notebook */
+  #spiral {
+    display: block;
+    position: fixed;
+    top: calc(var(--m-nav-h) + var(--m-page-top) - 10px);
+    left: var(--m-gap);
+    right: var(--m-gap);
+    height: 46px;
+    z-index: 30;
+    pointer-events: none;
+    background: var(--coil) 6px 0 repeat-x;
+  }
+
+  /* copyright strip pinned under the notebook */
+  footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--m-foot-h);
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--desk);
+    border-top: 0;
+    z-index: 10;
+  }
+  footer p { font-size: .62rem; }
+
+  /* ---- hero: title + caption sit ON the photo ---- */
+  /* The hero fills exactly one sheet, top to bottom, so the photo always reaches the
+     bottom edge of the page. 100% = the sheet; minus the punched-hole strip (--band-h)
+     and its 8px gap. (It used to be sized from the screen height, but on iPhone Safari's
+     toolbar made that come out shorter than the sheet, leaving a blank strip under the photo.) */
+  #mobileHero {
+    padding: 0 !important;
+    height: calc(100% - var(--band-h) - 8px);
+  }
+  #mobileHero section,
+  #mobileHero .mobileHeader { height: 100%; }
+  .mobileHeader { max-width: none; }
+  /* container-type: size lets the boxes inside measure themselves against this one:
+     cqw = 1% of its width, cqh = 1% of its height. */
+  #mobileHero .sketch-portrait {
+    position: relative;  /* the title and caption are placed relative to this box */
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    container-type: size;
+  }
+  /* The photo box always shows her WHOLE half face (hairline to chin), the same crop as
+     the desktop home page: a 240 x 500 slice of the photo.
+     - On a tall phone the slice is as wide as the page (100cqw) and the height follows.
+     - On a shorter phone that would cut off her chin, so the slice is sized from the
+       page's height instead (100cqh tall, 48cqh wide = 240/500 of the height), and the
+       face just gets a little narrower. min() picks whichever one fits. */
+  #mobileHero .hero-portrait {
+    width: min(100cqw, 100cqh * 240 / 500);
+    height: min(100cqh, 100cqw * 500 / 240);
+    aspect-ratio: auto;
+    justify-self: start; /* keep the cut edge of her face on the page's left edge (styles.css centers it) */
+    align-self: start;
+    container-type: inline-size; /* lets the img below use cqw = 1% of this box's width */
+  }
+  /* same crop as before, but measured from the width so a shorter box only trims the bottom */
+  #mobileHero .hero-portrait img { top: -54.17cqw; }
+  #mobileHero .legend { padding: 0 1.5rem; }
+  /* Her face fills the left ~45% of the photo, so the title sits on the blank paper
+     to the right, level with her eyebrow and eye.
+     - left: 40% / right: 1.4rem = the strip of blank paper beside her face. The title is
+       centered inside that strip, so it never hugs the edge or bumps into her face.
+     - min(100cqw, 100cqh * 240 / 500) is the photo box's width (see .hero-portrait above).
+       Her eye is always 87% of that width down from the top, on every phone.
+       translateY(-50%) moves the title up by half its own height, so its MIDDLE lines up with her eye.
+     - min(..., 100% - 290px): on short phones her eye is down near the caption. The title
+       then stops 290px above the bottom of the page instead, which keeps a clear gap
+       between it and "FIG. 1 / Self-portrait".
+     - font-size uses cqw (1% of the page's width) instead of vw, so Safari and Chrome
+       size it the same way. It never goes below 2.3rem or above 3.4rem. */
+  #mobileHero .mobileTitle {
+    position: absolute;
+    top: min(min(100cqw, 100cqh * 240 / 500) * .87, calc(100% - 290px));
+    left: 40%;
+    right: 1.4rem;  /* keeps the last letters off the page's right edge */
+    z-index: 2;
+    margin: 0;
+    text-align: center;
+    font-size: clamp(2.3rem, 12.5cqw, 3.4rem);
+    letter-spacing: -.02em;
+    line-height: .85;
+    transform: translateY(-50%) rotate(-4deg);
+  }
+  #mobileHero .sketch-note {
+    position: absolute;
+    left: 50%;
+    right: 1.4rem;  /* same right margin as the title */
+    bottom: 1.25rem;
+    z-index: 2;
+    margin: 0;
+  }
+  #mobileHero .signature { font-size: clamp(1.7rem, 8.5vw, 2.4rem); }
+
+  /* ---- What's Next: fill the whole sheet ----
+     styles.css gives #contact a darker paper color that only covered the text, so it
+     looked like a box sitting on the page. Here it uses the same paper as the sheet,
+     stretches to the sheet's full height, and centers the contact block in the space
+     under the heading (like desktop). */
+  #contact {
+    background: transparent;
+    box-sizing: border-box;
+    /* 100% = the sheet; minus the punched-hole strip (--band-h) and its 8px gap */
+    min-height: calc(100% - var(--band-h) - 8px);
+    padding: 1.5rem 0 2rem !important;
+    display: flex;
+    flex-direction: column;
+  }
+  /* each layer grows to fill the space left under the heading */
+  #contact .section-inner {
+    flex: 1;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+  }
+  #contact .contact-content {
+    flex: 1;
+    justify-content: center;
+    padding: 0 0 2rem;
+  }
+  /* ---- zoom out the content pages to 70% ----
+     Phones showed too little per screen, so Who I Am, What I Build and What's Next are
+     shrunk evenly (text, spacing, buttons, everything), like pinch-zooming out.
+     The home page with the photo is NOT zoomed.
+     On What's Next we zoom the inside (.section-inner), not #contact itself, so the
+     sheet-filling box above still reaches the bottom of the page. */
+  #about,
+  #deployments,
+  #contact .section-inner { zoom: .7; }
+}
+
+/* ---- STICK WOMAN (mobile only) ----
+   Desktop never shows these two; the rules inside the media query below turn them on. */
+.navWoman,
+.bowWoman { display: none; }
+
+@media (max-width: 1200px) {
+  /* -- next to the house: one pose per page -- */
+  /* House, woman and street all line up on ONE line: the bottom edge of .mobileLogo.
+     - the house's floor is the bottom edge of its box (see the viewBox note in index.html),
+       and align-items: flex-end puts that box on the bottom line
+     - the woman's feet are 34.4px down her 44px box, so margin-bottom: -9.6px drops her
+       box 9.6px below the line, which puts her FEET on it
+     - the street doodle is pinned to bottom: 0, and its street line is its bottom edge
+     Because nothing is measured separately, every browser rounds them the same way. */
+  .mobileLogo {
+    display: flex;        /* house and woman side by side */
+    align-items: flex-end;
+    gap: 4px;
+    position: relative;   /* the street below is placed relative to this box */
+    top: 4px;             /* nudges house, woman and street down together, so they stay lined up */
+  }
+  .mobileLogo a { align-items: flex-end; } /* house sits on the bottom of its 44px tap area */
+  /* Hamburger lines: moved down so the bottom line sits level with the street. */
+  .hamburgerIcon { top: 13px; } /* it's already position: relative, so this just nudges it */
+  /* The street + bushes doodle. It runs from just left of the house to past the woman,
+     far enough that the right bush clears her stacked blocks on What I Build.
+     Height 16.4px = 116px wide x the doodle's shape (64.7 / 458). */
+  .groundDoodle {
+    position: absolute;
+    left: -10px;
+    bottom: 0;
+    width: 116px;
+    height: 16.4px;
+    overflow: visible;
+    pointer-events: none; /* decoration only, taps go through to the house */
+  }
+  .groundDoodle path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke; /* keeps the line thickness in px, whatever the size */
+  }
+  .groundDoodle .street { stroke: var(--accent); stroke-width: 2.6; }
+  .groundDoodle .bush   { stroke: #4D7A11; stroke-width: 1.3; } /* the green from her drawing */
+  .navWoman {
+    display: block;
+    width: 44px;
+    height: 44px;
+    color: var(--ink);
+    pointer-events: none; /* taps go through to the page, she's just decoration */
+    transition: opacity .3s ease;
+    margin-bottom: -9.6px; /* puts her feet on the street (see .mobileLogo above) */
+  }
+  .navWoman svg { display: block; overflow: visible; } /* the waving hand pokes out a little */
+  /* hide every pose group, then show only the one named in data-pose.
+     We use visibility (not display: none) on purpose: Safari won't start an
+     animation on something that began as display: none, so the wave, foot tap
+     and box stacking would stand still there. Hidden-but-present keeps them running. */
+  .navWoman .pose { visibility: hidden; }
+  .navWoman[data-pose="wave"]   .pose-wave,
+  .navWoman[data-pose="hips"]   .pose-hips,
+  .navWoman[data-pose="blocks"] .pose-blocks,
+  .navWoman[data-pose="tada"]   .pose-tada { visibility: visible; }
+  /* Cover: she really waves. The arm swings from the shoulder 3 times, rests, repeats. */
+  .navWoman .wave-arm {
+    transform-box: view-box;
+    transform-origin: 32px 20px;   /* her shoulder */
+    animation: navWave 3.5s ease-in-out infinite;
+  }
+  /* Who I Am: she taps her foot 3 times, rests, repeats */
+  .navWoman .tap-leg {
+    transform-box: view-box;
+    transform-origin: 32px 34px;   /* her hip */
+    animation: navTap 3.5s ease-in-out infinite;
+  }
+  /* What I Build: she lowers the top box onto the stack, it bounces once, then she
+     picks it back up. The arm turns at the shoulder while the box slides down with it. */
+  .navWoman .build-arm {
+    transform-box: view-box;
+    transform-origin: 32px 20px;   /* her shoulder */
+    animation: navBuildArm 3.5s ease-in-out infinite;
+  }
+  .navWoman .held-block { animation: navBuildBlock 3.5s ease-in-out infinite; }
+  /* What I Build blocks: ink fill with a paper-colored edge = a light split line between boxes */
+  .navWoman .block {
+    fill: var(--ink);
+    stroke: var(--paper);
+    stroke-width: 2;
+  }
+  /* What's Next: she fades out of the header (she's busy bowing on the page) */
+  .navWoman[data-pose="none"] { opacity: 0; }
+
+  /* -- What's Next: walk in and take a bow -- */
+  .bowWoman {
+    display: block;
+    width: 64px;
+    height: 64px;
+    margin: 1.25rem auto 0;   /* sits centered under the CONNECT button */
+    color: var(--ink);
+    overflow: visible;
+  }
+  .bowWoman svg { display: block; overflow: visible; }
+  /* rotate each piece around its own joint (hip for the upper body and legs) */
+  .bowWoman .bw-upper { transform-box: view-box; transform-origin: 32px 28px; }
+  .bowWoman .bw-leg   { transform-box: view-box; transform-origin: 32px 34px; }
+  /* before the animation starts she waits off to the left, invisible */
+  .bowWoman .bw-walker { opacity: 0; }
+  /* .is-on is added by script.js each time the page opens.
+     Timeline: wait .9s for the page flip to finish, walk 1.2s, bow .9s. */
+  .bowWoman.is-on .bw-walker { animation: bwWalkIn 1.2s linear .9s both; }
+  .bowWoman.is-on .bw-leg-a  { animation: bwStepA .3s ease-in-out .9s 4; }
+  .bowWoman.is-on .bw-leg-b  { animation: bwStepB .3s ease-in-out .9s 4; }
+  .bowWoman.is-on .bw-upper  { animation: bwBow .9s ease-in-out 2.15s both; }
+}
+@keyframes bwWalkIn {
+  from { opacity: 1; transform: translateX(-45vw); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+/* the legs swing opposite ways, like steps */
+@keyframes bwStepA { 50% { transform: rotate(18deg); } }
+@keyframes bwStepB { 50% { transform: rotate(-18deg); } }
+/* wave: swing out and back 3 times in the first half, then rest */
+@keyframes navWave {
+  0%, 48%, 100% { transform: rotate(0); }
+  8%, 24%, 40%  { transform: rotate(28deg); }   /* hand swings out, away from her head */
+  16%, 32%      { transform: rotate(-4deg); }
+}
+/* foot tap: lift the foot out a little and back down, 3 times, then rest */
+@keyframes navTap {
+  0%, 48%, 100% { transform: rotate(0); }
+  8%, 24%, 40%  { transform: rotate(-14deg); }
+  16%, 32%      { transform: rotate(0); }
+}
+/* box goes down 8 units (onto the stack), bounces, waits, then goes back up */
+@keyframes navBuildArm {
+  0%, 100%  { transform: rotate(0); }
+  30%, 75%  { transform: rotate(30deg); }
+}
+@keyframes navBuildBlock {
+  0%, 100%  { transform: translateY(0); }
+  30%       { transform: translateY(8px); }
+  36%       { transform: translateY(6px); }   /* little bounce */
+  42%, 75%  { transform: translateY(8px); }
+}
+/* tip forward from the hips, hold, stand back up */
+@keyframes bwBow {
+  0%   { transform: rotate(0); }
+  35%  { transform: rotate(55deg); }
+  65%  { transform: rotate(55deg); }
+  100% { transform: rotate(0); }
+}
+/* motion turned off: no walk or bow, she's just standing there */
+@media (max-width: 1200px) and (prefers-reduced-motion: reduce) {
+  .bowWoman .bw-walker { opacity: 1; }
+  .bowWoman.is-on .bw-walker,
+  .bowWoman.is-on .bw-leg,
+  .bowWoman.is-on .bw-upper { animation: none; }
+  .navWoman .wave-arm,
+  .navWoman .tap-leg,
+  .navWoman .build-arm,
+  .navWoman .held-block { animation: none; }
+}
+
+/* people who turn off motion get a quick fade instead of a 3D flip */
+@media (max-width: 1200px) and (prefers-reduced-motion: reduce) {
+  .page,
+  .page.is-turned { transition: opacity .25s ease, visibility 0s; }
+  .page.is-turned { transform: none; opacity: 0; transition: opacity .25s ease, visibility 0s .25s; }
+}
+
+/* styles loaded: show the page (hidden by the inline style in index.html <head>) */
+body { visibility: visible; }

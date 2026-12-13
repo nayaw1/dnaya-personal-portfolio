@@ -3,50 +3,90 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>DNAYA WILSON | DIGITAL DESIGNER</title>
+  <title>DIGITAL DOODLES</title>
   <link rel="icon" type="image/x-icon" href="/assets/favicon.ico"/>
-  <link rel="stylesheet" href="styles.css"/>
+  <!-- Prevents a flash of unstyled page (white screen + giant black house) while the CSS files load.
+       The page stays hidden on paper color until sketchbook.css / mobilebook.css show it. -->
+  <style>html { background: #f1ebdd; } body { visibility: hidden; }</style>
   <link rel="stylesheet" href="mobilestyles.css"/>
-  <link rel="stylesheet" href="mediaqueries.css"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"/>
 
+  <link rel="stylesheet" href="mediaqueries.css"/>
+  <link rel="stylesheet" href="sketchbook.css"/>
+  <link rel="stylesheet" href="mobilebook.css"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <!-- ============ MOBILE JOYSTICK ============ -->
   <style>
-    #gameToggle { cursor: pointer; padding: 10px 14px; border: 1px solid #ccc; border-radius: 8px; background: #fff; }
     #gameLayer {
       position: fixed; inset: 0; display: none;
       background: radial-gradient(1200px 800px at 50% 50%, #0b0f18 0%, #020409 60%, #000 100%);
       z-index: 9999;
     }
-    #gameCanvas { width: 100%; height: 100%; display: block; }
+    #gameCanvas { width: 100%; height: 100%; display: block; position: relative; z-index: 1; }
     #exitBtn {
-      position: absolute; top: 16px; right: 16px; z-index: 10000;
+      position: fixed !important; top: 16px !important; right: 16px !important; z-index: 99999 !important;
       padding: 10px 12px; border-radius: 8px; border: 1px solid #4a5568; background: #111827; color: #f9fafb; cursor: pointer;
     }
     /* Optional mobile controls (hidden by default) */
-    #controls { position: absolute; inset: 0; pointer-events: none; z-index: 10000; display: none; }
+    #controls { position: fixed; inset: 0; pointer-events: none; z-index: 10050; display: none; }
     .joystick {
       position: absolute; left: 24px; bottom: 24px; width: 140px; height: 140px;
       border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
-      pointer-events: auto; touch-action: none;
+      pointer-events: auto; touch-action: none; z-index: 10051;
     }
     .joystick .stick {
       position: absolute; left: 50%; top: 50%; width: 70px; height: 70px; transform: translate(-50%,-50%);
       border-radius: 999px; background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.3);
     }
-    #rightButtons { position: absolute; right: 24px; bottom: 24px; display: grid; gap: 12px; pointer-events: auto; }
+    #rightButtons { position: absolute; right: 24px; bottom: 24px; display: grid; gap: 12px; pointer-events: auto; z-index: 10051; }
     .ctrlBtn {
       width: 72px; height: 72px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2);
       background: rgba(255,255,255,0.12); color: #fff; font: 600 14px/1 system-ui; display: grid; place-items: center;
-      user-select: none; touch-action: none;
+      user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; position: relative; z-index: 10051;
     }
-    .ctrlBtn:active { transform: scale(0.98); }
-    @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } }
+    .ctrlBtn:active, .ctrlBtn.is-pressed { transform: scale(0.95); background: rgba(255,255,255,0.28); }
+    #desktopLegend {
+      position: fixed; bottom: 24px; left: 24px; z-index: 10001;
+      background: rgba(17, 24, 39, 0.9); border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px; padding: 16px; color: #f9fafb; font: 14px/1.4 system-ui;
+      display: none;
+    }
+    #desktopLegend h3 { margin: 0 0 8px 0; font-size: 16px; color: #00ff41; }
+    #desktopLegend div { margin: 4px 0; }
+    @media (min-width: 1201px) {
+      #controls { display: none !important; }
+    }
+    @media (max-width: 1200px) {
+      #desktopHero { display: none !important; }
+      #hero { display: none !important; }
+    }
   </style>
 </head>
 
 <body>
-  <!-- LOADING SCREEN -->
+  <!-- Battery SVG-->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="pencilTone" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0.33 0.59 0.11 0 0  0.33 0.59 0.11 0 0  0.33 0.59 0.11 0 0  0 0 0 1 0"/>
+      <feComponentTransfer>
+        <feFuncR type="discrete" tableValues="0.1 0.1 0.38 0.38 0.68 0.68 0.95 1"/>
+        <feFuncG type="discrete" tableValues="0.1 0.1 0.38 0.38 0.68 0.68 0.95 1"/>
+        <feFuncB type="discrete" tableValues="0.1 0.1 0.38 0.38 0.68 0.68 0.95 1"/>
+      </feComponentTransfer>
+    </filter>
+    <filter id="pencilSoft" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="4"/>
+      <feColorMatrix type="matrix" values="0.33 0.59 0.11 0 0  0.33 0.59 0.11 0 0  0.33 0.59 0.11 0 0  0 0 0 1 0"/>
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="0.5" intercept="0.5"/>
+        <feFuncG type="linear" slope="0.5" intercept="0.5"/>
+        <feFuncB type="linear" slope="0.5" intercept="0.5"/>
+      </feComponentTransfer>
+    </filter>
+  </svg>
+  <!-- Loading Screen Battery -->
   <div id="preloader" aria-live="polite">
     <div class="preloader-content">
       <div class="battery">
@@ -63,65 +103,622 @@
     </div>
   </div>
 
-  <!-- NAVIGATION MENUS-->
-  <nav id="desktopNav">
-    <div class="logo">DNAYA WILSON.</div>
-    <div>
-      <ul class="navLinks">
-        <li><a href="#about">ABOUT</a></li>
-        <li><a href="#portfolio">DUALITY DEPLOYMENTS</a></li>
-        <li><a href="#contact">CONTACT</a></li>
+ <!-- ============ DESKTOP HEADER ============ -->
 
-          <!-- GAMING BUTTON -->
-      <div class="btnContainer">
-        <button id="gameToggle" aria-pressed="false" aria-controls="gameLayer">Developer Lens</button>
+  <!-- Home Button: a doodled house that takes you to the cover page -->
+  <nav id="desktopNav">
+    <div class="logo">
+      <a href="#hero" aria-label="Home">
+        <svg class="homeHouse" viewBox="12 70 458 409" aria-hidden="true" focusable="false"><path d="M24.2,284.43c74.76-68.58,149.51-137.16,215.55-202.33c72.71,63.86,145.42,127.73,218.13,191.59"/><path d="M110.14,224.33c1.31,80.96,2.62,161.91,3.94,242.87c91.2-1.4,182.4-2.8,273.6-4.19"/><path d="M388.58,236.32c2.22,75.89,4.43,151.77,6.65,227.66"/><path d="M197.28,461.47c-0.42-53.97-0.83-107.93-4.41-158.56c34.78-0.28,69.56-0.55,100.58,2.35 c1.9,52.28,3.8,104.56,5.7,156.84"/><path d="M221.41,366.46c6.37-0.13,11.27,7.92,8.23,13.52c-3.04,5.6-12.47,5.86-15.82,0.44S214.9,366.59,221.41,366.46z"/></svg>
+      
+        <!-- Street + Bushes under the house (desktop) -->
+        <svg class="groundDoodle" viewBox="34 272 458 64.7" aria-hidden="true" focusable="false"><path class="street" d="M41.35,336.16c147.3-0.19,294.6-0.37,441.9,1.18c0.13,0,0.27,0,0.4,0"/><path class="bush" d="M56.84,312.6c5.96,4.38,10.3,10.91,12.03,18.1c0.1-7.52,0.2-15.05,0.31-22.57"/><path class="bush" d="M69.2,330.78c0.65-7.54,5-14.66,11.37-18.74"/><path class="bush" d="M59.95,320.53c-1.18,3.09-4.74,5.08-7.99,4.44s-5.81-3.8-3.9-8.98c-4.16,0.41-8.2-3.45-8-7.62 c0.2-4.17,4.59-7.62,10.73-7.03c-2.89-1.95-3.3-6.68-0.79-9.1c2.51-2.42,7.21-1.85,9.07,1.1"/><path class="bush" d="M58.13,289.05c0.11-5.22,6.21-9.34,11.09-7.5c4.89,1.84,6.74,8.97,3.37,12.96"/><path class="bush" d="M75.01,288.65c4.16-2.23,10.02-0.22,11.94,4.09c1.92,4.31-0.51,10.01-4.95,11.61"/><path class="bush" d="M86.74,299.93c3.41-0.93,7.36,0.93,8.83,4.14c1.47,3.22,0.28,7.42-2.66,9.38"/><path class="bush" d="M74.59,320.94c3.03,3.58,8.76,4.48,12.75,2.02c3.99-2.47,5.73-8.01,3.87-12.31"/><path class="bush" d="M432.07,313.58c7.76,2.9,13.58,10.44,14.42,18.68c0.06-10.03,0.11-20.05,0.17-30.08"/><path class="bush" d="M447.39,332.06c0.99-9.43,7.13-18.15,15.66-22.28"/><path class="bush" d="M436.11,320.6c-0.38,2.81-2.75,5.23-5.55,5.66s-5.79-1.15-8.53-5.88c-4.39,1.3-9.55-1.76-10.53-6.22 c-0.98-4.47,2.44-9.4,7.53-9.88c-1.69-1.43-2.22-4.05-1.23-6.02s3.42-3.11,5.43-3.32c-2.7-4.61-0.76-11.31,3.99-13.76 s11.33-0.16,14.88,3.49c0.19-2.18,2.4-3.97,4.57-3.71c2.17,0.27,3.89,2.54,4.31,4.15c2.05-3.97,7.68-5.57,11.52-3.28 s5.1,8,3.65,10.58c2.27-2,6.24-1.57,8.03,0.88c1.78,2.45,0.98,6.36-1.63,7.91"/><path class="bush" d="M475.51,297.21c6.24,0.13,11.47,6.77,10.13,12.87c-1.34,6.1-8.88,9.94-14.6,7.44"/><path class="bush" d="M457.75,318.62c3.66,3.58,10.87,1.88,12.55-2.96"/></svg>
+      </a>
+    </div>
+
+    <!-- Stick Woman-->
+    <div class="walker" id="walker">
+      <svg viewBox="0 0 64 64" width="64" height="64" stroke="white" stroke-width="3" fill="none">
+        <g id="walkerBody">
+          <!-- head -->
+          <circle id="walkerHead" cx="32" cy="10" r="6"/>
+
+          <!-- body -->
+          <line id="walkerTorso" x1="32" y1="16" x2="32" y2="28"/>
+          
+          <!-- dress/skirt (triangle shape) -->
+          <path d="M 32 28 L 26 34 L 38 34 Z" fill="white" stroke="white" stroke-width="2"/>
+
+          <!-- arms -->
+          <line class="arm-left" x1="32" y1="20" x2="22" y2="30"/>
+          <line id="forearmLeft" x1="22" y1="19" x2="22" y2="9" style="display:none"/>
+          <line class="arm-right" id="arm-right" x1="32" y1="20" x2="42" y2="30"/>
+          
+          <!-- handbag on right arm (rounded rectangle with handle) -->
+          <g id="handbag">
+            <path d="M 39 37 C 39 28, 45 28, 45 37" stroke="white" stroke-width="1.6" fill="none"/>
+            <path d="M 38 36 L 46 36 L 47.5 44 L 36.5 44 Z" fill="white" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+          </g>
+
+          <!-- legs - animation to step forward/back -->
+          <line class="leg-left" x1="32" y1="34" x2="28" y2="50"/>
+          <line class="leg-right" x1="32" y1="34" x2="36" y2="50"/>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <!-- Navigation Options -->
+      <ul class="navLinks">
+        <li><a href="#about">Who I Am</a></li>
+        <li><a href="#deployments">What I Build</a></li>
+        <li><a href="#contact">What's Next</a></li>
+      </ul>
+    </div>
+
+    <!-- TODO: re-enable when Blender 3D portrait is ready (also set DEV_MODE_ENABLED = true in script.js)
+    <button id="modeToggle" class="mode-toggle" type="button" aria-pressed="false">
+      Developer Mode
+    </button>
+    -->
+  </nav>
+
+ <!-- ============ MOBILE HEADER ============ -->
+  <nav id="hamburgerNav">
+    <!-- Home Button: a doodled house that takes you to the cover page -->
+    <div class="mobileLogo">
+      <a href="#mobileHero" aria-label="Home">
+        <svg class="homeHouse" viewBox="12 70 458 395" aria-hidden="true" focusable="false"><!-- Dnaya's house doodle (copied from assets/doodles/HouseDoodle.svg). Line color and thickness are set in CSS. --><path d="M24.2,284.43c74.76-68.58,149.51-137.16,215.55-202.33c72.71,63.86,145.42,127.73,218.13,191.59"/><path d="M110.14,224.33c1.31,80.96,2.62,161.91,3.94,242.87c91.2-1.4,182.4-2.8,273.6-4.19"/><path d="M388.58,236.32c2.22,75.89,4.43,151.77,6.65,227.66"/><path d="M197.28,461.47c-0.42-53.97-0.83-107.93-4.41-158.56c34.78-0.28,69.56-0.55,100.58,2.35 c1.9,52.28,3.8,104.56,5.7,156.84"/><path d="M221.41,366.46c6.37-0.13,11.27,7.92,8.23,13.52c-3.04,5.6-12.47,5.86-15.82,0.44S214.9,366.59,221.41,366.46z"/></svg>
+      </a>
+      <!-- Stick Woman: next to the house (mobile only) -->
+      <div class="navWoman" data-pose="wave" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="44" height="44" fill="none" stroke="currentColor"
+             stroke-width="2.6" stroke-linecap="round">
+          <!-- Shared: head, body, skirt -->
+          <circle cx="32" cy="10" r="6"/>
+          <line x1="32" y1="16" x2="32" y2="28"/>
+          <path d="M 32 28 L 26 34 L 38 34 Z" fill="currentColor" stroke-width="2"/>
+          <!-- Cover: waving hello -->
+          <g class="pose pose-wave">
+            <line x1="32" y1="20" x2="22" y2="30"/>
+            <!-- the waving arm: CSS swings it side to side from the shoulder -->
+            <polyline class="wave-arm" points="32,20 41,15 45,4"/>
+            <line x1="32" y1="34" x2="28" y2="50"/><line x1="32" y1="34" x2="36" y2="50"/>
+          </g>
+          <!-- Who I am: hands on hips -->
+          <g class="pose pose-hips">
+            <polyline points="32,18 19,25 29,30"/>
+            <polyline points="32,18 45,25 35,30"/>
+            <line x1="32" y1="34" x2="25" y2="50"/>
+            <!-- the tapping foot: CSS lifts this leg from the hip and puts it back down -->
+            <line class="tap-leg" x1="32" y1="34" x2="39" y2="50"/>
+          </g>
+          <!-- What I build: setting a block on top of a stack -->
+          <g class="pose pose-blocks">
+            <line x1="32" y1="20" x2="24" y2="30"/>
+            <!-- Arm + top box move together: she lowers the box onto the stack (see CSS) -->
+            <polyline class="build-arm" points="32,20 42,14 47,15"/>
+            <!-- Stack of separated boxes -->
+            <rect class="block" x="43" y="39" width="12" height="11"/>
+            <rect class="block" x="43" y="27" width="12" height="12"/>
+            <rect class="block held-block" x="44" y="9" width="10" height="10"/>
+            <line x1="32" y1="34" x2="28" y2="50"/><line x1="32" y1="34" x2="36" y2="50"/>
+          </g>
+          <!-- Menu open: ta-da, both arms up -->
+          <g class="pose pose-tada">
+            <line x1="32" y1="20" x2="20" y2="7"/>
+            <line x1="32" y1="20" x2="44" y2="7"/>
+            <line x1="32" y1="34" x2="25" y2="50"/><line x1="32" y1="34" x2="39" y2="50"/>
+          </g>
+        </svg>
       </div>
+      <!-- Street + Bushes: under the house and the stick woman -->
+      <svg class="groundDoodle" viewBox="34 272 458 64.7" aria-hidden="true" focusable="false"><path class="street" d="M41.35,336.16c147.3-0.19,294.6-0.37,441.9,1.18c0.13,0,0.27,0,0.4,0"/><path class="bush" d="M56.84,312.6c5.96,4.38,10.3,10.91,12.03,18.1c0.1-7.52,0.2-15.05,0.31-22.57"/><path class="bush" d="M69.2,330.78c0.65-7.54,5-14.66,11.37-18.74"/><path class="bush" d="M59.95,320.53c-1.18,3.09-4.74,5.08-7.99,4.44s-5.81-3.8-3.9-8.98c-4.16,0.41-8.2-3.45-8-7.62 c0.2-4.17,4.59-7.62,10.73-7.03c-2.89-1.95-3.3-6.68-0.79-9.1c2.51-2.42,7.21-1.85,9.07,1.1"/><path class="bush" d="M58.13,289.05c0.11-5.22,6.21-9.34,11.09-7.5c4.89,1.84,6.74,8.97,3.37,12.96"/><path class="bush" d="M75.01,288.65c4.16-2.23,10.02-0.22,11.94,4.09c1.92,4.31-0.51,10.01-4.95,11.61"/><path class="bush" d="M86.74,299.93c3.41-0.93,7.36,0.93,8.83,4.14c1.47,3.22,0.28,7.42-2.66,9.38"/><path class="bush" d="M74.59,320.94c3.03,3.58,8.76,4.48,12.75,2.02c3.99-2.47,5.73-8.01,3.87-12.31"/><path class="bush" d="M432.07,313.58c7.76,2.9,13.58,10.44,14.42,18.68c0.06-10.03,0.11-20.05,0.17-30.08"/><path class="bush" d="M447.39,332.06c0.99-9.43,7.13-18.15,15.66-22.28"/><path class="bush" d="M436.11,320.6c-0.38,2.81-2.75,5.23-5.55,5.66s-5.79-1.15-8.53-5.88c-4.39,1.3-9.55-1.76-10.53-6.22 c-0.98-4.47,2.44-9.4,7.53-9.88c-1.69-1.43-2.22-4.05-1.23-6.02s3.42-3.11,5.43-3.32c-2.7-4.61-0.76-11.31,3.99-13.76 s11.33-0.16,14.88,3.49c0.19-2.18,2.4-3.97,4.57-3.71c2.17,0.27,3.89,2.54,4.31,4.15c2.05-3.97,7.68-5.57,11.52-3.28 s5.1,8,3.65,10.58c2.27-2,6.24-1.57,8.03,0.88c1.78,2.45,0.98,6.36-1.63,7.91"/><path class="bush" d="M475.51,297.21c6.24,0.13,11.47,6.77,10.13,12.87c-1.34,6.1-8.88,9.94-14.6,7.44"/><path class="bush" d="M457.75,318.62c3.66,3.58,10.87,1.88,12.55-2.96"/></svg>
+    </div>
+    <div class="hamburgerMenu">
+      <!-- Nav Buttons: icon is drawn with the DwInk font: three "-" dashes stacked up (menu closed) and an "x" (menu open)-->
+      <button class="hamburgerIcon" type="button" onclick="toggleMenu()"
+              aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+        <span class="inkLines" aria-hidden="true"><span>-</span><span>-</span><span>-</span></span>
+        <span class="inkX" aria-hidden="true">x</span>
+      </button>
+      <!-- Nav Options -->
+      <ul class="menuItems" id="mobileMenu">
+        <li><a href="#about">Who I Am</a></li>
+        <li><a href="#deployments">What I Build</a></li>
+        <li><a href="#contact">What's Next</a></li>
       </ul>
     </div>
   </nav>
 
-  <nav id="hamburgerNav">
-    <div class="logo">DNAYA WILSON.</div>
-    <div class="hamburgerMenu">
-      <div class="hamburgerIcon" onclick="toggleMenu()">
-        <span></span><span></span><span></span>
-      </div>
-      <li><a href="#about" onclick="toggleMenu()">ABOUT</a></li>
-      <li><a href="#portfolio" onclick="toggleMenu()">DUALITY DEPLOYMENTS</a></li>
-      <li><a href="#contact" onclick="toggleMenu()">CONTACT</a></li>
-    </div>
-  </nav>
+ <!-- ============ SKETCHOBOOK ============ -->
 
-  <!-- MAIN SECTION 
-  <div id="website-content" style="display:none">
-    <section id="profile">
-      <div class="sectionText">
-        <h1 class="sectionTitle1">developer</Coder></h1>
-        <p class="sectionP1">code that clicks.</p>
-      </div>
-      <div class="sectionText">
-        <h1 class="sectionTitle2">designer</h1>
-        <p class="sectionP2">designs that captivate.</p>
+  <!-- SKETCHBOOK: each .page is one sheet; script turns them over the top binding on desktop -->
+  <main id="book">
+  <div class="page" id="page-hero" data-page="hero" data-title="Introduction">
+    <div class="page-face" tabindex="-1" role="region" aria-label="Introduction">
+  <!-- (desktop) HERO -->
+  <div id="desktopHero">
+    <h1 id="desktopTitle">DIGITAL DOODLES</h1>
+    <section id="hero">
+      <div class="hero-copy">
+        <dl class="legend">
+          <div class="legend-row">
+            <dt><span class="swatch swatch-ink" aria-hidden="true"></span>CODER</dt>
+            <dd class="heroP">code that <button id="gameToggle">clicks.</button><span class="callout-end"><svg class="callout-arrow callout-arrow-coder" viewBox="0 0 100 125" focusable="false" aria-hidden="true"><path d="M0 0 C 2 35, 25 65, 65 67" pathLength="1"/><path d="M56 76 L65 67 L54 59" pathLength="1"/></svg></span></dd>
+          </div>
+          <div class="legend-row">
+            <dt><span class="swatch swatch-hatch" aria-hidden="true"></span>CREATOR</dt>
+            <dd class="heroP2"><span class="callout-end"><svg class="callout-arrow callout-arrow-creator" viewBox="-100 0 100 125" focusable="false" aria-hidden="true"><path d="M0 0 C 2 32, -12 52, -38 54" pathLength="1"/><path d="M-29 45 L-38 54 L-28 63" pathLength="1"/></svg></span>designs that captivate.</dd>
+          </div>
+        </dl>
+              </div>
+      <div class="hero-art">
+        <figure class="sketch-portrait">
+          <span class="hero-portrait"><img src="/assets/DnayaInPastelTransparent.png" alt="Self-portrait, half photograph and half stippled drawing of Dnaya Wilson smiling" width="1200" height="1600" decoding="async"></span>
+          <div class="sketch-stage">
+            <img src="/assets/DnayaInPastel.png" alt="Self-portrait, half photograph and half stippled drawing" width="1200" height="1600" decoding="async">
+          </div>
+          <figcaption class="sketch-note">
+            <span class="note-fig">Fig. 1</span>
+            <span class="note-title">Self-portrait</span>
+            <span class="note-medium">mixed media</span>
+            <p class="signature">Dnaya Wilson
+              <svg viewBox="0 0 220 18" preserveAspectRatio="none" focusable="false" aria-hidden="true"><path d="M3 11 C 40 2, 80 15, 120 8 S 190 4, 217 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+            </p>
+          </figcaption>
+        </figure>
       </div>
     </section>
-  </div>-->
-
-  <!-- GAME OVERLAY -->
-  <div id="gameLayer" role="dialog" aria-modal="true" aria-label="Game Mode">
-    <button id="exitBtn">Exit Game</button>
-
-    <div id="controls" aria-hidden="true">
-      <div id="leftJoy" class="joystick" aria-label="Steering joystick"><div class="stick"></div></div>
-      <div id="rightButtons">
-        <button id="btnBoost" class="ctrlBtn" aria-label="Boost">Boost</button>
-        <button id="btnBrake" class="ctrlBtn" aria-label="Brake">Brake</button>
+  </div>
+  <!-- (mobile) HERO -->
+  <div id="mobileHero">
+    <section>
+      <div class="mobileHeader">
+        <figure class="sketch-portrait">
+          <h1 class="mobileTitle">DIGITAL<br>DOODLES</h1>
+          <span class="hero-portrait"><img src="/assets/PastelMe2Transparent.png" alt="Self-portrait, half photograph and half stippled drawing of Dnaya Wilson smiling" width="1366" height="768" decoding="async"></span>
+          <div class="sketch-stage">
+            <img src="/assets/DnayaInPastel.png" alt="Self-portrait, half photograph and half stippled drawing" width="1200" height="1600" decoding="async">
+          </div>
+          <figcaption class="sketch-note">
+            <span class="note-fig">Fig. 1</span>
+            <span class="note-title">Self-portrait</span>
+            <span class="note-medium">mixed media</span>
+            <p class="signature">Dnaya Wilson
+              <svg viewBox="0 0 220 18" preserveAspectRatio="none" focusable="false" aria-hidden="true"><path d="M3 11 C 40 2, 80 15, 120 8 S 190 4, 217 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+            </p>
+          </figcaption>
+        </figure>
+        <!--<dl class="legend">
+          <div class="legend-row">
+            <dt><span class="swatch swatch-ink" aria-hidden="true"></span><button id="mobileGameToggle">CODER</button></dt>
+            <dd class="mobileP">code that clicks.</dd>
+          </div>
+          <div class="legend-row">
+            <dt><span class="swatch swatch-hatch" aria-hidden="true"></span>CREATOR</dt>
+            <dd class="mobileP">designs that captivate.</dd>
+          </div>
+        </dl> -->
       </div>
-    </div>
-    <canvas id="gameCanvas"></canvas>
+    </section>
   </div>
 
-  <!-- SCRIPT -->
+    </div>
+    <div class="page-back" aria-hidden="true"></div>
+  </div>
+
+ <!-- ============ SECTIONS ============ -->
+
+    <!-- ABOUT -->
+  <div class="page" id="page-about" data-page="about" data-title="Who I Am">
+    <div class="page-face" tabindex="-1" role="region" aria-label="Who I Am">
+    <section id="about">
+      <div class="section-inner">
+        <div class="section-title">
+          <p class="folio">02 / who i am</p>
+          <h2><span class="scribble-wrap">Who I Am
+            <svg class="doodle doodle-underline" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 14 C40 6 70 18 110 11 S190 6 225 13 S275 9 296 10"/><path pathLength="1" d="M20 20 C70 15 120 21 170 17 S240 16 270 19"/></svg>
+          </span></h2>
+        </div>
+
+        <div class="resume-layout">
+
+          <!-- LEFT: Experience -->
+          <div class="resume-left">
+            <h3 class="resume-intro-title">Creative Developer</h3>
+            <!-- TODO: Developer Mode slogan (show when Developer Mode is re-enabled):
+            <h4 class="resume-intro-sub">Design. Develop. Deliver.</h4>
+            -->
+            <!-- Creator Mode slogan -->
+            <p class="resume-intro-p">Where creativity leads and code follows.</p>
+
+            <div class="resume-block">
+              <h3 class="resume-block-title">Experience</h3>
+              <div class="resume-timeline">
+
+                <div class="resume-item">
+                  <div class="resume-item-header">
+                    <span class="resume-role">Associate Software Developer</span>
+                    <span class="resume-date">Mar 2022 – Present</span>
+                    <span class="doodle-current" aria-hidden="true">
+                      <svg class="doodle" viewBox="0 0 60 36" focusable="false"><path pathLength="1" d="M56 30 C40 34 18 30 9 12"/><path pathLength="1" d="M3 20 L9 10 L17 17"/></svg>
+                      <span class="doodle-note">current!</span>
+                    </span>
+                  </div>
+                  <p class="resume-summary">Frontend-focused full-stack work on an enterprise fuel management system. I build UI layouts and features, write SQL queries, handle database and data-connection work, and connect everything through REST APIs.</p>
+                  <!-- Full details, restore if wanted:
+                  <ul class="resume-bullets">
+                    <li>Deliver production-ready features for an enterprise fuel management system, including notifications and reusable UI components</li>
+                    <li>Engineer frontend functionality using Angular, TypeScript, HTML, and CSS within a large-scale application</li>
+                    <li>Connect frontend features to backend services through REST APIs to support real-time workflows</li>
+                    <li>Design and execute SQL queries that power application features, system events, and reporting</li>
+                    <li>Drive work across Agile sprints by owning backlog items and collaborating with cross-functional teams</li>
+                  </ul>
+                  -->
+                  <div class="resume-item-tags">
+                    <span>Angular</span><span>TypeScript</span><span>SQL</span><span>REST APIs</span><span>Agile</span>
+                  </div>
+                </div>
+
+                <div class="resume-item">
+                  <div class="resume-item-header">
+                    <span class="resume-role">Associate Data Analyst</span>
+                    <span class="resume-date">Jan 2022 – Mar 2023</span>
+                  </div>
+                  <p class="resume-summary">Managed large SQL datasets and supported the ETL team with workflows, unit test plans, and Linux shell scripts.</p>
+                  <!-- Full details, restore if wanted:
+                  <ul class="resume-bullets">
+                    <li>Managed large datasets utilizing SQL to identify opportunities and understand performance</li>
+                    <li>Produced Workflows, Mappings, Sessions, Tasks, and Transformations for the ETL team</li>
+                    <li>Created, executed, and documented unit test plans for ETL and data integration processes</li>
+                    <li>Developed and maintained Linux shell scripts</li>
+                  </ul>
+                  -->
+                  <div class="resume-item-tags">
+                    <span>SQL</span><span>ETL</span><span>Linux</span><span>Data Analysis</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+            <div class="resume-block resume-edu-block">
+              <h3 class="resume-block-title">Education
+                <svg class="doodle doodle-star" viewBox="20 45 432 460" aria-hidden="true" focusable="false"><!-- Dnaya's star doodle (from assets/doodles/StarDoodle.svg). pathLength="1" lets the CSS "draw" each line in. --><path pathLength="1" d="M169.09,237.86c-10.29-56.06-7.85-114.42,7.08-169.43c2.11-7.79,8.99-14.07,16.93-15.47 c7.95-1.4,16.55,2.15,21.2,8.74c26.93,38.2,53.86,76.39,80.79,114.59"/><path pathLength="1" d="M283.92,184.79c46.05-20.27,97.13-28.99,147.3-25.14c12.11,0.93,19.66,17.45,12.44,27.21 c-28.17,38.09-60.18,73.33-95.39,105.02"/><path pathLength="1" d="M172.69,228.17c-49.67,8.98-97.56,27.73-140.13,54.86c-7.1,4.52-6.47,17.02,1.05,20.81 c49.53,24.96,103.35,41.38,158.37,48.31"/><path pathLength="1" d="M179.8,345.6c-9.15,45.98-8.78,93.84,1.08,139.68c1.47,6.82,7.64,12.36,14.58,13.08 c6.94,0.72,14.11-3.43,16.95-9.81c22.28-50.1,44.56-100.2,66.84-150.3"/><path pathLength="1" d="M264.53,344.05c42.08,35.7,90.5,63.91,142.31,82.91c9.95,3.65,21.85-7.04,19.29-17.32 c-11.24-45.15-30.36-88.33-56.23-127.01"/></svg>
+              </h3>
+              <div class="resume-edu">
+                <span class="resume-role">B.S. Information Technology</span>
+                <span class="resume-edu-minor">Minor in Information Systems</span>
+                <span class="resume-date">Georgia Southern University · Statesboro, GA</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Skills + project checklist -->
+          <div class="resume-right">
+
+            <div class="resume-block">
+              <h3 class="resume-block-title">Skills<span class="skills-legend" aria-hidden="true"><svg class="doodle legend-mark" viewBox="0 0 30 16" focusable="false"><path pathLength="1" d="M16 2 C7 1 2 5 3 9 C4 14 14 15 20 14 C28 13 29 6 22 3 C18 1 12 2 8 4"/></svg>at work<svg class="doodle legend-mark legend-ink" viewBox="0 0 30 16" focusable="false"><path pathLength="1" d="M17 2 C8 1 2 6 3 9 C4 14 14 15 20 14 C28 13 29 6 22 3 C17 1 11 2 7 5"/></svg>for fun</span></h3>
+              <div class="skills-grid">
+                <div class="skill-category">
+                  <h4>Languages</h4>
+                  <div class="skill-tags">
+                    <span class="skill-circled">JavaScript<svg class="doodle doodle-circle doodle-circle-ink" viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M70 5 C34 3 6 13 6 26 C6 40 40 47 70 46 C102 45 116 33 113 22 C110 11 82 4 44 7"/></svg></span><span class="skill-circled">TypeScript<svg class="doodle doodle-circle" viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M60 4 C26 2 4 14 6 27 C8 41 38 47 66 46 C100 45 117 34 114 21 C111 9 86 3 52 6"/></svg></span><span class="skill-circled">HTML<svg class="doodle doodle-circle doodle-circle-ink" viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M70 5 C34 3 6 13 6 26 C6 40 40 47 70 46 C102 45 116 33 113 22 C110 11 82 4 44 7"/></svg></span><span>CSS</span><span>Java</span><span>PHP</span>
+                  </div>
+                </div>
+                <div class="skill-category">
+                  <h4>Frameworks</h4>
+                  <div class="skill-tags">
+                    <span class="skill-circled">Angular<svg class="doodle doodle-circle" viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M60 4 C26 2 4 14 6 27 C8 41 38 47 66 46 C100 45 117 34 114 21 C111 9 86 3 52 6"/></svg></span><span>Bootstrap</span><span>Node.js</span><span>Three.js</span>
+                  </div>
+                </div>
+                <div class="skill-category">
+                  <h4>Database</h4>
+                  <div class="skill-tags">
+                    <span>MySQL</span><span>MS SQL Server</span><span>Oracle</span><span>SAP HANA</span>
+                  </div>
+                </div>
+                <div class="skill-category">
+                  <h4>Cloud & DevOps</h4>
+                  <div class="skill-tags">
+                    <span>AWS EC2</span><span>Google Cloud</span><span>GitHub</span><span>CI/CD</span><span>Linux</span>
+                  </div>
+                </div>
+                <div class="skill-category">
+                  <h4>Creative</h4>
+                  <div class="skill-tags">
+                    <span>Photoshop</span><span>Illustrator</span><span>Adobe Fresco</span><span>Motion Design</span><span>Figma</span>
+                  </div>
+                </div>
+                <div class="learning-note">
+                  <h4>Learning Lately</h4>
+                  <ul>
+                    <li><svg class="doodle doodle-mini" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path pathLength="1" d="M20 4 L35 12 L35 29 L20 37 L5 29 L5 12 Z"/><path pathLength="1" d="M5 12 L20 20 L35 12 M20 20 L20 37"/></svg>Blender &amp; the 3D world</li>
+                    <li><svg class="doodle doodle-mini" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 13 H11 L14 8 H26 L29 13 H36 V32 H4 Z"/><path pathLength="1" d="M26 22 A6 6 0 1 1 14 22 A6 6 0 1 1 26 22"/></svg>camera + video</li>
+                    <li><svg class="doodle doodle-mini" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path pathLength="1" d="M20 4 L24 15 L36 15.5 L26.5 23 L30 35 L20 28 L10 35.5 L13.5 23.5 L4 16 L16 15 Z"/></svg>making cool content</li>
+                  </ul>
+                </div>
+              </div>
+            <aside class="project-checklist" aria-labelledby="checklistTitle">
+              <h3 id="checklistTitle">Project checklist</h3>
+              <div class="checklist-group">
+                <h4>Done</h4>
+                <ul class="checklist">
+                    <li class="is-done"><span class="check-box" aria-hidden="true"></span><a href="#plate-digital-illustration"><span class="check-text">Half-drawn face</span><span class="sr-only"> (view project)</span></a></li>
+                    <li class="is-done"><span class="check-box" aria-hidden="true"></span><a href="#plate-interactive-portfolio"><span class="check-text">Creative personal portfolio (desktop &amp; mobile)</span><span class="sr-only"> (view project)</span></a></li>
+                    <li class="is-done"><span class="check-box" aria-hidden="true"></span><a href="#plate-cloud-calculator"><span class="check-text">Calculator</span><span class="sr-only"> (view project)</span></a></li>
+                    <li class="is-done"><span class="check-box" aria-hidden="true"></span><span class="check-text">Domain shopping</span></li>
+                </ul>
+              </div>
+              <div class="checklist-group">
+                <h4>Up next</h4>
+                <ul class="checklist">
+                    <li class="is-next"><span class="check-box" aria-hidden="true"></span><span class="check-text">3D version of my drawing</span></li>
+                    <li class="is-next"><span class="check-box" aria-hidden="true"></span><span class="check-text">AI bot</span></li>
+                    <li class="is-next"><span class="check-box" aria-hidden="true"></span><span class="check-text">My own cartoon version of myself (coming to this site)</span></li>
+                    <li class="is-next"><span class="check-box" aria-hidden="true"></span><span class="check-text">Videography &amp; content creating with my drawings</span></li>
+                </ul>
+              </div>
+            </aside>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    </div>
+    <div class="page-back" aria-hidden="true"></div>
+  </div>
+
+  <!-- PROJECTS -->
+  <div class="page" id="page-deployments" data-page="deployments" data-title="What I Build">
+    <div class="page-face" tabindex="-1" role="region" aria-label="What I Build">
+    <section id="deployments">
+      <div class="section-inner">
+        <div class="section-title">
+          <p class="folio">03 / what i build</p>
+          <h2>What I Build</h2>
+        </div>
+
+        <div class="projects-grid">
+          <article class="plate" id="plate-interactive-portfolio">
+            <!-- TODO: replace assets/placeholders/plate-placeholder.svg with a screenshot or sketch of this portfolio -->
+            <figure class="plate-figure">
+              <img src="/assets/placeholders/plate-placeholder.svg" alt="Placeholder for the Interactive Portfolio project" loading="lazy" data-placeholder="replace-me">
+              <figcaption>plate 01</figcaption>
+            </figure>
+            <div class="plate-text">
+              <div class="project-header">
+                <h3>Interactive Portfolio</h3>
+                <span class="project-year">2026</span>
+              </div>
+              <p class="project-desc">This site. Architected a custom interactive frontend with game-inspired interactions, 3D elements, animation, and a walking stick figure that follows your mouse.</p>
+              <div class="project-tech">
+                <span>JavaScript</span>
+                <span>Three.js</span>
+                <span>CSS</span>
+                <span>UI/UX</span>
+              </div>
+              <div class="project-links">
+                <a href="#" class="project-link">View</a>
+                <!-- <a href="#" class="project-link">Source Code</a> -->
+              </div>
+            </div>
+          </article>
+          <article class="plate" id="plate-digital-illustration">
+            <figure class="plate-figure">
+              <img src="/assets/placeholders/DigitalDrawingCropped.png" alt="Self-portrait, half photograph and half stippled drawing" loading="lazy">
+              <figcaption>plate 02</figcaption>
+            </figure>
+            <div class="plate-text">
+              <div class="project-header">
+                <h3>Digital Illustration</h3>
+                <span class="project-year">2025</span>
+              </div>
+              <p class="project-desc">Converted pencil sketches into digital assets using Photoshop. Created a half-illustrated, half-photographic self-portrait blending pastel textures, custom brushes, and hand-drawn art into digital interfaces.</p>
+              <div class="project-tech">
+                <span>Adobe Photoshop</span>
+                <span>Mixed Media</span>
+              </div>
+              <div class="project-links">
+                <a href="https://dnayawilson23.myportfolio.com/" class="project-link">View</a>
+              </div>
+            </div>
+          </article>
+          <article class="plate" id="plate-racing-game">
+            <!-- TODO: replace assets/placeholders/plate-placeholder.png with a game screenshot (e.g. assets/plate-racing-game.png) -->
+            <figure class="plate-figure">
+              <img src="/assets/placeholders/RacingGame.png" alt="3D Car Racing Game Project" loading="lazy" data-placeholder="Racing Game">
+              <figcaption>plate 03</figcaption>
+            </figure>
+            <div class="plate-text">
+              <div class="project-header">
+                <h3>3D Car Racing Game</h3>
+                <span class="project-year">2025</span>
+              </div>
+              <p class="project-desc">Browser-based racing game built with Three.js. Features realistic physics, dynamic camera angles, and mobile controls.</p>
+              <div class="project-tech">
+                <span>Three.js</span>
+                <span>WebGL</span>
+                <span>Game Physics</span>
+              </div>
+              <div class="project-links">
+                <a href="#" class="project-link" onclick="window.innerWidth <= 1200 ? document.getElementById('mobileGameToggle').click() : document.getElementById('gameToggle').click(); return false;">Play Game</a>
+                <!-- <a href="#" class="project-link">Source Code</a> -->
+              </div>
+            </div>
+          </article>
+          <article class="plate" id="plate-cloud-calculator">
+            <!-- TODO: replace assets/placeholders/plate-placeholder.png with a calculator screenshot (e.g. assets/plate-cloud-calculator.png) -->
+            <figure class="plate-figure">
+              <img src="/assets/placeholders/Calculator.png" alt="Cloud Calculator Project" loading="lazy" data-placeholder="Calculator">
+              <figcaption>plate 04</figcaption>
+            </figure>
+            <div class="plate-text">
+              <div class="project-header">
+                <h3>Cloud Calculator</h3>
+                <span class="project-year">2020</span>
+              </div>
+              <p class="project-desc">Deployed a production application on a Google Cloud virtual machine, configured DNS records, exposed it via a custom subdomain, and maintained uptime across instance restarts.</p>
+              <div class="project-tech">
+                <span>Google Cloud</span>
+                <span>Linux</span>
+                <span>DNS</span>
+                <span>Ubuntu</span>
+              </div>
+              <div class="project-links">
+                <a href="http://calculator.dnayadnaya.com" class="project-link">View</a>
+                <!-- <a href="#" class="project-link">Source Code</a> -->
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+
+    </div>
+    <div class="page-back" aria-hidden="true"></div>
+  </div>
+  <div class="page" id="page-contact" data-page="contact" data-title="What's Next">
+    <div class="page-face" tabindex="-1" role="region" aria-label="What's Next">
+    <!-- CONTACT -->
+    <section id="contact">
+      <div class="section-inner">
+        <div class="section-title">
+          <p class="folio">04 / what's next</p>
+          <h2>What's Next</h2>
+        </div>
+        <div class="contact-content">
+          <div class="contact-main">
+            <div class="contact-info">
+              <h3>Ready to create something amazing?</h3>
+              <p>I'm always interested in new opportunities and creative collaborations. Whether you have a project in mind or just want to chat about web development, I'd love to hear from you.</p>
+              
+              <div class="contact-methods">
+                <div class="contact-method">
+                  <span class="method-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-10h3v10zm-1.5-11.268c-.966 0-1.75-.784-1.75-1.75s.784-1.75 1.75-1.75 1.75.784 1.75 1.75-.784 1.75-1.75 1.75zm13.5 11.268h-3v-5.604c0-1.337-.027-3.063-1.867-3.063-1.869 0-2.156 1.459-2.156 2.967v5.7h-3v-10h2.881v1.367h.041c.401-.761 1.381-1.563 2.844-1.563 3.042 0 3.604 2.002 3.604 4.604v5.592z"/>
+                    </svg>
+                  </span>
+                  <a href="https://www.linkedin.com/in/dnayawilson/">LinkedIn</a>
+                </div>
+                <div class="contact-method">
+                  <span class="method-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 0 1-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 0 1 4.82 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.49h8.1l2.44-7.49a.42.42 0 0 1 .11-.18.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.51 1.22 3.78a.84.84 0 0 1-.3.94z"/>
+                    </svg>
+                  </span>
+                  <a href="https://github.com/nayaw1">GitHub</a>
+                </div>
+              </div>
+            </div>
+            <!-- TODO: Dnaya's doodles (e.g. an arrow toward Connect) can go here -->
+            <button class="cta-button" id="openContact">
+              <span>Connect</span>
+              <span class="button-arrow">→</span>
+            </button>
+            <!-- STICK WOMAN BOW (mobile only). -->
+            <div class="bowWoman" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor"
+                   stroke-width="2.4" stroke-linecap="round">
+                <g class="bw-walker">
+                  <line class="bw-leg bw-leg-a" x1="32" y1="34" x2="28" y2="50"/>
+                  <line class="bw-leg bw-leg-b" x1="32" y1="34" x2="36" y2="50"/>
+                  <g class="bw-upper">
+                    <circle cx="32" cy="10" r="6"/>
+                    <line x1="32" y1="16" x2="32" y2="28"/>
+                    <line x1="32" y1="20" x2="24" y2="30"/>
+                    <line x1="32" y1="20" x2="40" y2="30"/>
+                  </g>
+                  <path d="M 32 28 L 26 34 L 38 34 Z" fill="currentColor" stroke-width="2"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+    <div class="page-back" aria-hidden="true"></div>
+  </div>
+  </main>
+  <div id="spiral" aria-hidden="true"></div>
+  <div id="pageStatus" class="sr-only" role="status" aria-live="polite"></div>
+    <!-- Connect With Me Modal -->
+    <dialog id="contactDialog" aria-labelledby="contactTitle">
+      <form class="modal" id="contactForm" method="dialog">
+        <div class="modal-head">
+          <div>
+            <h3 id="contactTitle">Send a message</h3>
+            <small>Fields marked * are required.</small>
+          </div>
+          <button class="btn" type="button" aria-label="Close dialog" onclick="document.getElementById('contactDialog').close()">✕</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="firstName">First name *</label>
+            <input id="firstName" name="firstName" autocomplete="given-name" />
+          </div>
+          <div class="field">
+            <label for="lastName">Last name *</label>
+            <input id="lastName" name="lastName" autocomplete="family-name" />
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" autocomplete="tel" inputmode="tel" />
+          </div>
+          <div class="field">
+            <label for="email">Email *</label>
+            <input id="email" name="email" type="email" autocomplete="email" />
+          </div>
+          <div class="field full">
+            <label for="message">Brief message *</label>
+            <textarea id="message" name="message"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn" type="button" onclick="document.getElementById('contactDialog').close()">Cancel</button>
+          <button class="btn primary" id="submitBtn" value="submit">Send</button>
+        </div>
+      </form>
+    </dialog>
+
+
+   <!-- ============ FOOTER ============ -->
+  <footer>
+    <p>Copyright &#169; 2025 DNAYA WILSON. All Rights Reserved.</p>
+  </footer>
+
+  <!-- ============ GAME OVERLAY ============ -->
+  <button id="exitBtn" style="display: none;">Exit Game</button>
+  <div id="desktopLegend">
+    <h3>Controls</h3>
+    <div>WASD - Move</div>
+    <div>Space - Boost</div>
+    <div>Shift - Brake</div>
+    <div>ESC - Exit</div>
+  </div>
+  <div id="gameLayer" role="dialog" aria-modal="true" aria-label="Game Mode">
+    <div id="controls" aria-hidden="true">
+      <div id="leftJoy" class="joystick" aria-label="Steering joystick">
+        <div class="stick"></div>
+      </div>
+      <div id="rightButtons">
+        <button id="btnBrake" class="ctrlBtn" aria-label="Brake">Brake</button>
+        <button id="btnBoost" class="ctrlBtn" aria-label="Boost">Boost</button>
+      </div>
+    </div>
+    <canvas id="gameCanvas" style="z-index: 9998;"></canvas>
+  </div>
+
+   <!-- ============ SCRIPTS ============ -->
   <script src="script.js"></script>
+  <script src="pages.js"></script>
 
   <!-- IMPORT MAP FOR: 'three' -->
   <script type="importmap">
@@ -134,5 +731,627 @@
 
   <!-- SCRIPT #2 -->
   <script type="module" src="game.js"></script>
+  <script type="module" src="sketch-portrait.js"></script>
+
+  <!-- SCRIPT #3-->
+  <script>
+    // Terminal Typing Effect & Game Loading
+    (function () {
+      const btn = document.getElementById('gameToggle');
+      const mobileBtn = document.getElementById('mobileGameToggle');
+      const gameLayer = document.getElementById('gameLayer');
+      const exitBtn = document.getElementById('exitBtn');
+      let isTyping = false;
+      let gameActive = false;
+
+      window.addEventListener('gameExited', () => {
+        gameActive = false;
+        gameLayer.style.background = 'radial-gradient(1200px 800px at 50% 50%, #0b0f18 0%, #020409 60%, #000 100%)';
+      });
+
+      // Create particle canvas for desktop button
+      if (btn) {
+        const canvas = document.createElement('canvas');
+        canvas.id = 'particleCanvas';
+        canvas.width = 200;
+        canvas.height = 50;
+        btn.appendChild(canvas);
+
+        const ctx = canvas.getContext('2d');
+        const particles = [];
+
+        // Particle class
+        class Particle {
+          constructor() {
+            this.reset();
+          }
+
+          reset() {
+            this.x = Math.random() * canvas.width;
+            this.y = canvas.height + 5;
+            this.vx = (Math.random() - 0.5) * 0.5;
+            this.vy = -Math.random() * 2 - 1;
+            this.life = 1;
+            this.decay = Math.random() * 0.02 + 0.01;
+          }
+
+          update() {
+            this.x += this.vx;
+            this.y += this.vy;
+            this.life -= this.decay;
+
+            if (this.life <= 0) this.reset();
+          }
+
+          draw() {
+            ctx.save();
+            ctx.globalAlpha = this.life * 0.8;
+            ctx.fillStyle = '#00ff41';
+            ctx.fillRect(this.x, this.y, 1, 1);
+            ctx.restore();
+          }
+        }
+
+        // Initialize particles
+        for (let i = 0; i < 15; i++) {
+          particles.push(new Particle());
+        }
+
+        // Animate particles
+        function animateParticles() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          particles.forEach(p => {
+            p.update();
+            p.draw();
+          });
+          requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+      }
+
+      // Terminal typing effect
+      function typeText(text, callback) {
+        if (isTyping) return;
+        isTyping = true;
+
+        let i = 0;
+        btn.innerHTML = '';
+
+        function type() {
+          if (i < text.length) {
+            btn.innerHTML = text.slice(0, i + 1) + '<span class="cursor">_</span>';
+            i++;
+            setTimeout(type, 80);
+          } else {
+            btn.innerHTML = text;
+            isTyping = false;
+            if (callback) callback();
+          }
+        }
+        type();
+      }
+
+      // Button click handlers
+      function startGame() {
+        if (!gameActive) {
+          gameActive = true;
+          gameLayer.style.display = 'block';
+          gameLayer.style.background = 'none';
+          exitBtn.style.display = 'block';
+          if (window.innerWidth <= 1200) {
+            document.getElementById('controls').style.display = 'block';
+            document.getElementById('controls').style.pointerEvents = 'auto';
+            bindMobileButtons();
+          }
+          document.getElementById('desktopLegend').style.display = window.innerWidth > 1200 ? 'block' : 'none';
+          if (window.startGame) {
+            window.startGame();
+          }
+        }
+      }
+
+      if (btn) {
+        btn.addEventListener('click', () => {
+          if (!gameActive) {
+            typeText('DRIVES...', () => {
+              setTimeout(startGame, 1000);
+            });
+          }
+        });
+      }
+
+      if (mobileBtn) {
+        mobileBtn.addEventListener('click', startGame);
+      }
+    })();
+
+
+      // Mobile button handlers
+window.mobileThrottle = 0;
+window.mobileTurn = 0;
+window.mobileBoostPressed = false;
+window.mobileBrakePressed = false;
+
+function bindHoldButton(el, setState) {
+  if (!el) return;
+
+  const press = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setState(true);
+    el.classList.add('is-pressed');
+  };
+
+  const release = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setState(false);
+    el.classList.remove('is-pressed');
+  };
+
+  el.addEventListener('touchstart', press, { passive: false });
+  el.addEventListener('touchend', release, { passive: false });
+  el.addEventListener('touchcancel', release, { passive: false });
+  el.addEventListener('mousedown', press);
+  el.addEventListener('mouseup', release);
+  el.addEventListener('mouseleave', release);
+  el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
+}
+
+let mobileButtonsBound = false;
+function bindMobileButtons() {
+  if (mobileButtonsBound) return;
+  mobileButtonsBound = true;
+  bindHoldButton(document.getElementById('btnBoost'), (state) => { window.mobileBoostPressed = state; });
+  bindHoldButton(document.getElementById('btnBrake'), (state) => { window.mobileBrakePressed = state; });
+
+  const leftJoy = document.getElementById('leftJoy');
+  const stick = leftJoy?.querySelector('.stick');
+  if (!leftJoy || !stick) return;
+
+  const maxRadius = 55;
+  let activePointerId = null;
+
+  function updateStick(clientX, clientY) {
+    const rect = leftJoy.getBoundingClientRect();
+    let dx = clientX - (rect.left + rect.width / 2);
+    let dy = clientY - (rect.top + rect.height / 2);
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxRadius) {
+      const a = Math.atan2(dy, dx);
+      dx = Math.cos(a) * maxRadius;
+      dy = Math.sin(a) * maxRadius;
+    }
+    stick.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    window.mobileTurn = dx / maxRadius;
+    window.mobileThrottle = Math.max(0, -dy / maxRadius);
+  }
+
+  function resetStick() {
+    stick.style.transform = 'translate(-50%, -50%)';
+    window.mobileTurn = 0;
+    window.mobileThrottle = 0;
+    activePointerId = null;
+  }
+
+  leftJoy.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    if (!t) return;
+    activePointerId = t.identifier;
+    updateStick(t.clientX, t.clientY);
+  }, { passive: false });
+
+  leftJoy.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    const t = Array.from(e.changedTouches).find(t => t.identifier === activePointerId);
+    if (t) updateStick(t.clientX, t.clientY);
+  }, { passive: false });
+
+  leftJoy.addEventListener('touchend', (e) => {
+    const t = Array.from(e.changedTouches).find(t => t.identifier === activePointerId);
+    if (t) resetStick();
+  }, { passive: false });
+
+  leftJoy.addEventListener('touchcancel', resetStick, { passive: false });
+}
+</script>
+
+
+  <!-- SCRIPT #4 SECTIONS -->
+  <script>
+    const openBtn = document.getElementById("openContact");
+    const dialog = document.getElementById("contactDialog");
+    const form = document.getElementById("contactForm");
+
+    openBtn.addEventListener("click", () => {
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else alert("Your browser doesn't support dialog.");
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const fields = [
+        document.getElementById("firstName"),
+        document.getElementById("lastName"),
+        document.getElementById("email"),
+        document.getElementById("message"),
+      ];
+
+      let valid = true;
+      fields.forEach(f => {
+        f.classList.remove("error");
+        if (!f.value.trim()) { f.classList.add("error"); valid = false; }
+      });
+
+      const email = document.getElementById("email");
+      if (email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+        email.classList.add("error");
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      const data = Object.fromEntries(new FormData(form).entries());
+
+      fetch("https://formspree.io/f/xvzvbvnk", {
+        method: "POST",
+        headers: { "Accept": "application/json" },
+        body: new FormData(form)
+      })
+      .then(res => {
+        if (res.ok) {
+          dialog.close();
+          form.reset();
+          alert("Sent! I'll get back to you within THREE business days.");
+        } else {
+          alert("Something went wrong. Please try again.");
+        }
+      })
+      .catch(() => alert("Something went wrong. Please try again."));
+    });
+  </script>
+
+  <!-- SCRIPT #5 SKILL RAIL WALKER -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const nav = document.getElementById('desktopNav');
+      const walker = document.getElementById('walker');
+      if (!nav || !walker) return;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let leaveTimeout;
+      const legLeft = walker.querySelector('.leg-left');
+      const legRight = walker.querySelector('.leg-right');
+      const armLeft = walker.querySelector('.arm-left');
+      const armRight = walker.querySelector('.arm-right');
+      const forearm = walker.querySelector('#forearmLeft');
+      const walkerBody = walker.querySelector('#walkerBody');
+      const walkerHead = walker.querySelector('#walkerHead');
+      const walkerTorso = walker.querySelector('#walkerTorso');
+      const handbag = walker.querySelector('#handbag');
+      
+      const svg = walker.querySelector('svg');
+      const links = Array.from(nav.querySelectorAll('.navLinks a'));
+      const seen = new Set();
+      let finished = false;     // all three links hovered at some point
+      let hovering = false;     // mouse is inside the nav
+      let targetLink = null;    // link she is walking to / standing at
+      let targetX = 0;
+      let overLink = null;      // link currently highlighted/pointed at
+      let posed = true;         // arrival pose already applied
+      let walkCycle = 0;
+      let facing = 1;
+      let lastT = 0;
+      let raf = 0;
+      let waveRaf = 0;
+      let waving = false;
+      const SPEED = 380;        // px per second, constant
+      const STRIDE = 0.045;     // walk-cycle radians per px
+      const LANE_DY = 8;        // front lane: just below the text baseline
+      let x = 0, y = 0;
+
+      // Walk cycle frame (legs/arms/bag/head/body bob)
+      function applyWalkPose(c) {
+        if (waving) stopWave();
+        forearm.style.display = 'none';
+        const legSwing = Math.sin(c) * 12;
+        const legY = Math.abs(Math.sin(c)) * 2;
+        const armSwing = Math.sin(c) * 6;
+        const armY = Math.sin(c * 2) * 1;
+        walkerBody.style.transform = `translateY(${Math.abs(Math.sin(c * 2)) * 2}px)`;
+        walkerHead.style.transform = `rotate(${Math.sin(c) * 3}deg)`;
+        walkerHead.style.transformOrigin = 'center';
+        legLeft.setAttribute('x2', 28 + legSwing);
+        legLeft.setAttribute('y2', 50 - legY);
+        legRight.setAttribute('x2', 36 - legSwing);
+        legRight.setAttribute('y2', 50 - (2 - legY));
+        armLeft.setAttribute('x2', 22 - armSwing);
+        armLeft.setAttribute('y2', 30 + armY);
+        const rx = 42 + armSwing, ry = 30 - armY;
+        armRight.setAttribute('x2', rx);
+        armRight.setAttribute('y2', ry);
+        handbag.style.transform = `translate(${rx - 42}px, ${ry - 30}px) rotate(${Math.sin(c) * 3}deg)`;
+        handbag.style.transformOrigin = '42px 30px';
+      }
+      // Free (left) arm as a bent arm: shoulder (32,20) -> elbow -> hand
+      const HIP = { ex: 17, ey: 25, hx: 29, hy: 29 };
+      function setLeftArm(a) {
+        armLeft.setAttribute('x2', a.ex);
+        armLeft.setAttribute('y2', a.ey);
+        forearm.setAttribute('x1', a.ex);
+        forearm.setAttribute('y1', a.ey);
+        forearm.setAttribute('x2', a.hx);
+        forearm.setAttribute('y2', a.hy);
+        forearm.style.display = '';
+      }
+      function stopWave() {
+        if (waving) walkerBody.style.transform = 'translateY(0)';
+        waving = false;
+        if (waveRaf) cancelAnimationFrame(waveRaf);
+        waveRaf = 0;
+      }
+      // Intro: Developer Mode (data-mode "creator", button reads "Creator Mode") hops, Creator Mode (data-mode "dev", the default) waves; both settle into hand-on-hip
+      function playIntro() {
+        const mode = document.documentElement.getAttribute('data-mode') || 'dev';
+        if (mode === 'creator') playJump(); else playWave();
+      }
+      // Two short hops with both arms raised (ta-da, purse hanging from the right hand), hold, then hand on hip
+      function playJump() {
+        const HOP = 1000, HOLD = 700;
+        const start = performance.now();
+        waving = true;
+        forearm.style.display = 'none';
+        armLeft.setAttribute('x2', 18);
+        armLeft.setAttribute('y2', 12);
+        armRight.setAttribute('x2', 46);
+        armRight.setAttribute('y2', 12);
+        handbag.style.transform = 'translate(4px, -18px) rotate(0deg)';
+        const frame = (now) => {
+          if (!waving) return;
+          const t = now - start;
+          if (t >= HOP + HOLD) {
+            waving = false; waveRaf = 0;
+            walkerBody.style.transform = 'translateY(0)';
+            armRight.setAttribute('x2', 47);
+            armRight.setAttribute('y2', 28);
+            handbag.style.transform = 'translate(5px, -2px) rotate(0deg)';
+            setLeftArm(HIP);
+            return;
+          }
+          const hop = t < HOP ? Math.abs(Math.sin((t / HOP) * Math.PI * 2)) : 0;
+          walkerBody.style.transform = `translateY(${-9 * hop}px)`;
+          waveRaf = requestAnimationFrame(frame);
+        };
+        waveRaf = requestAnimationFrame(frame);
+      }
+      // Short friendly wave (~2.5 swings), then settle into hand-on-hip and hold
+      function playWave() {
+        const RAISE = 250, WAVE = 1500, SETTLE = 300;
+        const raised = (a) => ({ ex: 20, ey: 18, hx: 20 + 11 * Math.sin(a), hy: 18 - 11 * Math.cos(a) });
+        const mix = (p, q, k) => ({
+          ex: p.ex + (q.ex - p.ex) * k, ey: p.ey + (q.ey - p.ey) * k,
+          hx: p.hx + (q.hx - p.hx) * k, hy: p.hy + (q.hy - p.hy) * k
+        });
+        const swing = (t) => raised(Math.sin((t / WAVE) * Math.PI * 5) * 0.55);
+        const start = performance.now();
+        waving = true;
+        const frame = (now) => {
+          if (!waving) return;
+          const t = now - start;
+          if (t < RAISE) {
+            setLeftArm(mix(HIP, raised(0), t / RAISE));
+          } else if (t < RAISE + WAVE) {
+            setLeftArm(swing(t - RAISE));
+          } else if (t < RAISE + WAVE + SETTLE) {
+            setLeftArm(mix(raised(0), HIP, (t - RAISE - WAVE) / SETTLE));
+          } else {
+            waving = false; waveRaf = 0;
+            setLeftArm(HIP);
+            return;
+          }
+          waveRaf = requestAnimationFrame(frame);
+        };
+        setLeftArm(HIP);
+        waveRaf = requestAnimationFrame(frame);
+      }
+      function setPose(wave) {
+        stopWave();
+        forearm.style.display = 'none';
+        // Pose 1 is independent of Developer/Creator mode; only the second pose (all links seen) differs
+        const isCreator = finished;
+        legLeft.setAttribute('x2', '26');
+        legLeft.setAttribute('y2', '50');
+        legRight.setAttribute('x2', '38');
+        legRight.setAttribute('y2', '50');
+        if (isCreator) {
+          // Creator pose: both arms raised up in a "ta-da!" / presenting gesture
+          armLeft.setAttribute('x2', '18');
+          armLeft.setAttribute('y2', '12');
+          armRight.setAttribute('x2', '46');
+          armRight.setAttribute('y2', '12');
+          // purse hangs from the raised right hand (hand at 46,12; bag rest origin 42,30)
+          handbag.style.transform = 'translate(4px, -18px) rotate(0deg)';
+          walkerHead.style.transform = 'rotate(-8deg)';
+        } else {
+          // Pose 1: hand on hip (free left hand), purse held out in the right hand
+          legLeft.setAttribute('x2', '27');
+          legRight.setAttribute('x2', '37');
+          armRight.setAttribute('x2', '47');
+          armRight.setAttribute('y2', '28');
+          handbag.style.transform = 'translate(5px, -2px) rotate(0deg)';
+          if (wave && !reduceMotion.matches) playIntro(); else setLeftArm(HIP);
+          walkerHead.style.transform = 'rotate(0deg)';
+        }
+        walkerBody.style.transform = 'translateY(0)';
+      }
+      // Point at the link she is standing beside (arm out toward it, bag follows)
+      function pointPose() {
+        legLeft.setAttribute('x2', 28);
+        legLeft.setAttribute('y2', 50);
+        legRight.setAttribute('x2', 36);
+        legRight.setAttribute('y2', 50);
+        // free (left) arm points; the figure is mirrored (see arrive) so that arm faces the link
+        stopWave();
+        forearm.style.display = 'none';
+        // aim at the link text's vertical centre (figure is mirrored: screen dx maps to -dx in the svg)
+        let ax = 17, ay = 28;
+        if (targetLink) {
+          const r = svg.getBoundingClientRect();
+          const k = r.width / 64;
+          const l = targetLink.getBoundingClientRect();
+          const dx = Math.max(4, (l.left - (r.right - 32 * k)) / k) ;
+          const dy = ((l.top + l.height / 2) - (r.top + 20 * k)) / k;
+          const ang = Math.atan2(dy, dx);
+          const len = 16;
+          ax = 32 - len * Math.cos(ang);
+          ay = 20 + len * Math.sin(ang);
+        }
+        armLeft.setAttribute('x2', ax);
+        armLeft.setAttribute('y2', ay);
+        armRight.setAttribute('x2', 43.5);
+        armRight.setAttribute('y2', 30);
+        handbag.style.transform = 'translate(1.5px, 0px) rotate(0deg)';
+        walkerBody.style.transform = 'translateY(0)';
+        walkerHead.style.transform = 'rotate(0deg)';
+      }
+      // Spot beside a link: left of the first link (pose 1 spot), in the gap before the others
+      function standX(i) {
+        const navLeft = nav.getBoundingClientRect().left;
+        return links[i].getBoundingClientRect().left - navLeft - (i === 0 ? 32 : 16);
+      }
+      // Rest spot: left of "Who I Am"; once all three links were hovered, right of "What's Next"
+      function restX() {
+        const navLeft = nav.getBoundingClientRect().left;
+        if (finished) return links[links.length - 1].getBoundingClientRect().right - navLeft + 32;
+        return standX(0);
+      }
+      function render() {
+        walker.style.left = x + 'px';
+        walker.style.transform = `translate(-50%, calc(-50% + ${y}px))`;
+        svg.style.transform = facing === -1 ? 'scaleX(-1)' : '';
+      }
+      function clearHighlight() {
+        if (overLink) overLink.classList.remove('walker-at');
+        overLink = null;
+      }
+      function arrive() {
+        posed = true;
+        facing = (targetLink && hovering) ? -1 : 1;
+        render();
+        if (targetLink && hovering) {
+          clearHighlight();
+          overLink = targetLink;
+          overLink.classList.add('walker-at');
+          pointPose();
+        } else {
+          setPose(true);
+        }
+      }
+      function tick(t) {
+        raf = 0;
+        const dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 1 / 60;
+        lastT = t;
+        let step = SPEED * dt;
+        let moved = 0;
+        const laneY = LANE_DY;
+        if (Math.abs(x - targetX) > 0.5) {
+          // go down into the front lane first, then walk across
+          if (y < laneY - 0.01) {
+            const d = Math.min(step, laneY - y);
+            y += d; moved += d; step -= d;
+          }
+          if (y >= laneY - 0.01 && step > 0) {
+            const dist = targetX - x;
+            const d = Math.min(step, Math.abs(dist));
+            x += Math.sign(dist) * d; moved += d;
+            facing = dist > 0 ? 1 : -1;
+          }
+        } else if (y > 0.01) {
+          // reached the gap: step back up beside the link
+          x = targetX;
+          const d = Math.min(step, y);
+          y -= d; moved += d;
+        }
+        if (moved > 0) {
+          posed = false;
+          walkCycle += moved * STRIDE;
+          applyWalkPose(walkCycle);
+          render();
+          raf = requestAnimationFrame(tick);
+        } else {
+          x = targetX; y = 0;
+          lastT = 0;
+          if (!posed) arrive(); else render();
+        }
+      }
+      function goTo(tx) {
+        targetX = tx;
+        if (reduceMotion.matches) {
+          x = tx; y = 0; facing = 1;
+          arrive();
+          return;
+        }
+        if (Math.abs(x - tx) <= 0.5 && y <= 0.01) {
+          arrive();
+          return;
+        }
+        posed = false;
+        if (!raf) raf = requestAnimationFrame(tick);
+      }
+      function snapRest(play) {
+        targetLink = null;
+        clearHighlight();
+        targetX = x = restX();
+        y = 0; facing = 1;
+        posed = true;
+        if (!play && waving) { render(); return; }
+        setPose(play);
+        render();
+      }
+      window.restWalker = () => { if (!hovering) snapRest(true); };
+      // Wave on first load: after the preloader is removed (immediately if there is none)
+      const preloader = document.getElementById('preloader');
+      snapRest(!preloader);
+      if (preloader) {
+        new MutationObserver((_, o) => {
+          if (document.getElementById('preloader')) return;
+          o.disconnect();
+          if (!hovering) snapRest(true);
+        }).observe(document.body, { childList: true });
+      }
+      window.addEventListener('resize', () => {
+        if (!hovering) snapRest();
+        else if (targetLink && !raf) { targetX = x = standX(links.indexOf(targetLink)); render(); }
+      });
+      // link positions shift when the web fonts finish loading
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!hovering) snapRest(); });
+      window.addEventListener('load', () => { if (!hovering) snapRest(); });
+
+      // Replay the intro when the mode is toggled while she is at the pose 1 spot
+      new MutationObserver(() => { if (!hovering && posed && !finished) setPose(true); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+      nav.addEventListener('mouseenter', () => { hovering = true; });
+      // The link under the mouse is her target; she walks there and stops beside it
+      nav.addEventListener('mouseover', (e) => {
+        hovering = true;
+        const a = e.target.closest('.navLinks a');
+        if (!a) return;
+        seen.add(a);
+        if (seen.size === links.length) finished = true;
+        if (a === targetLink) return;
+        targetLink = a;
+        clearHighlight();
+        goTo(standX(links.indexOf(a)));
+      });
+      nav.addEventListener('mouseleave', () => {
+        hovering = false;
+        targetLink = null;
+        clearHighlight();
+        goTo(restX());
+      });
+    });
+  </script>
+
 </body>
 </html>

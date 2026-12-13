@@ -6,7 +6,7 @@
     /*The mobile nav will be displayed */
     #hamburgerNav {
         display: flex;
-        background-color: #111D41;
+        background-color: var(--paper);
     }
     
 }

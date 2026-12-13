@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Placeholder: replace with project art">
+  <defs>
+    <pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="12" stroke="#57524a" stroke-width="1.2" opacity=".45"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="#f1ebdd"/>
+  <rect x="24" y="24" width="752" height="552" fill="url(#hatch)" stroke="#1d1b18" stroke-width="2" stroke-dasharray="10 6"/>
+  <rect x="150" y="262" width="500" height="76" fill="#f1ebdd" stroke="#1d1b18" stroke-width="1.5"/>
+  <text x="400" y="309" text-anchor="middle" font-family="'IBM Plex Mono', Menlo, monospace" font-size="22" fill="#1d1b18">PLACEHOLDER: replace with project art</text>
+</svg>
